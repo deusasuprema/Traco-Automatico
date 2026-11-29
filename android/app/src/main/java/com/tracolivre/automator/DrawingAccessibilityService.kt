@@ -23,6 +23,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
@@ -30,6 +31,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import java.util.concurrent.Executors
+import kotlin.math.abs
 
 class DrawingAccessibilityService : AccessibilityService() {
     companion object {
@@ -41,6 +43,10 @@ class DrawingAccessibilityService : AccessibilityService() {
         const val KEY_PLAN_READY = "plan_ready"
         const val KEY_IS_DRAWING = "is_drawing"
         const val KEY_STATUS = "status"
+        private const val KEY_MENU_BUBBLE_X = "menu_bubble_x"
+        private const val KEY_MENU_BUBBLE_Y = "menu_bubble_y"
+        private const val KEY_MENU_PANEL_X = "menu_panel_x"
+        private const val KEY_MENU_PANEL_Y = "menu_panel_y"
 
         private const val DRAWING_APP_PACKAGE = "com.newlang.weelife.sa"
         internal val BRUSH_SIZE_LABELS = listOf(
@@ -286,6 +292,16 @@ class DrawingAccessibilityService : AccessibilityService() {
 
     private fun showQuickAccessBubble() {
         if (quickAccessBubble != null || !isConnected || !targetIsForeground) return
+        val screen = resources.displayMetrics
+        val bubbleWidth = dp(56)
+        val bubbleHeight = dp(48)
+        val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val x = preferences.getInt(
+            KEY_MENU_BUBBLE_X,
+            screen.widthPixels - bubbleWidth - dp(8)
+        ).coerceIn(0, (screen.widthPixels - bubbleWidth).coerceAtLeast(0))
+        val y = preferences.getInt(KEY_MENU_BUBBLE_Y, dp(72))
+            .coerceIn(0, (screen.heightPixels - bubbleHeight).coerceAtLeast(0))
         val bubble = Button(this).apply {
             text = "WL"
             textSize = 12f
@@ -293,28 +309,33 @@ class DrawingAccessibilityService : AccessibilityService() {
             minWidth = dp(48)
             minHeight = dp(48)
             setPadding(dp(4), 0, dp(4), 0)
-            contentDescription = "Abrir controles do WeeLife Line Art"
-            setOnClickListener {
+            contentDescription = "Abrir controles do WeeLife Line Art; arraste para mover"
+        }
+        bubble.setOnClickListener {
                 if (quickAccessPanel == null) showQuickAccessPanel() else removeQuickAccessPanel()
-            }
         }
         quickAccessBubble = bubble
+        val params = WindowManager.LayoutParams(
+            bubbleWidth,
+            bubbleHeight,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            this.x = x
+            this.y = y
+        }
+        attachDragHandle(
+            handle = bubble,
+            windowView = bubble,
+            params = params,
+            positionXKey = KEY_MENU_BUBBLE_X,
+            positionYKey = KEY_MENU_BUBBLE_Y
+        )
         try {
-            windowManager.addView(
-                bubble,
-                WindowManager.LayoutParams(
-                    dp(56),
-                    dp(48),
-                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                    PixelFormat.TRANSLUCENT
-                ).apply {
-                    gravity = Gravity.TOP or Gravity.END
-                    x = dp(8)
-                    y = dp(72)
-                }
-            )
+            windowManager.addView(bubble, params)
         } catch (error: RuntimeException) {
             quickAccessBubble = null
             publishStatus("Não consegui mostrar o atalho flutuante: ${error.message}")
@@ -323,16 +344,21 @@ class DrawingAccessibilityService : AccessibilityService() {
 
     private fun showQuickAccessPanel() {
         removeQuickAccessPanel()
+        val screen = resources.displayMetrics
+        val panelWidth = minOf(dp(280), screen.widthPixels - dp(24))
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(8))
             setBackgroundColor(Color.rgb(36, 36, 58))
         }
-        panel.addView(TextView(this).apply {
-            text = "WeeLife Line Art"
+        val dragHandle = TextView(this).apply {
+            text = "WeeLife Line Art · arraste para mover"
             textSize = 14f
             setTextColor(Color.WHITE)
-        })
+            setPadding(0, dp(4), 0, dp(6))
+            contentDescription = "Arraste para mover o menu"
+        }
+        panel.addView(dragHandle)
         val status = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
             .getString(KEY_STATUS, null)
             .orEmpty()
@@ -374,25 +400,116 @@ class DrawingAccessibilityService : AccessibilityService() {
         }
 
         quickAccessPanel = panel
+        val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        val bubbleParams = quickAccessBubble?.layoutParams as? WindowManager.LayoutParams
+        val defaultX = bubbleParams?.let {
+            it.x + dp(56) - panelWidth
+        } ?: (screen.widthPixels - panelWidth - dp(8))
+        val defaultY = bubbleParams?.let {
+            it.y + dp(56)
+        } ?: dp(124)
+        val params = WindowManager.LayoutParams(
+            panelWidth,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.START
+            x = preferences.getInt(KEY_MENU_PANEL_X, defaultX)
+                .coerceIn(0, (screen.widthPixels - panelWidth).coerceAtLeast(0))
+            y = preferences.getInt(KEY_MENU_PANEL_Y, defaultY)
+                .coerceIn(0, (screen.heightPixels - dp(220)).coerceAtLeast(0))
+        }
+        attachDragHandle(
+            handle = dragHandle,
+            windowView = panel,
+            params = params,
+            positionXKey = KEY_MENU_PANEL_X,
+            positionYKey = KEY_MENU_PANEL_Y
+        )
         try {
-            windowManager.addView(
-                panel,
-                WindowManager.LayoutParams(
-                    minOf(dp(280), resources.displayMetrics.widthPixels - dp(24)),
-                    WindowManager.LayoutParams.WRAP_CONTENT,
-                    WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-                    PixelFormat.TRANSLUCENT
-                ).apply {
-                    gravity = Gravity.TOP or Gravity.END
-                    x = dp(8)
-                    y = dp(124)
+            windowManager.addView(panel, params)
+            panel.post {
+                if (quickAccessPanel === panel && panel.isAttachedToWindow) {
+                    val maxY = (screen.heightPixels - panel.height).coerceAtLeast(0)
+                    if (params.y > maxY) {
+                        params.y = maxY
+                        windowManager.updateViewLayout(panel, params)
+                    }
                 }
-            )
+            }
         } catch (error: RuntimeException) {
             quickAccessPanel = null
             publishStatus("Não consegui abrir os controles flutuantes: ${error.message}")
+        }
+    }
+
+    private fun attachDragHandle(
+        handle: View,
+        windowView: View,
+        params: WindowManager.LayoutParams,
+        positionXKey: String,
+        positionYKey: String
+    ) {
+        val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+        var downX = 0f
+        var downY = 0f
+        var startX = 0
+        var startY = 0
+        var dragging = false
+
+        handle.setOnTouchListener { _, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX
+                    downY = event.rawY
+                    startX = params.x
+                    startY = params.y
+                    dragging = false
+                    true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val deltaX = event.rawX - downX
+                    val deltaY = event.rawY - downY
+                    if (!dragging &&
+                        (abs(deltaX) > touchSlop || abs(deltaY) > touchSlop)
+                    ) {
+                        dragging = true
+                    }
+                    if (dragging) {
+                        val screen = resources.displayMetrics
+                        val viewWidth = windowView.width.takeIf { it > 0 } ?: params.width
+                        val viewHeight = windowView.height.takeIf { it > 0 } ?: dp(220)
+                        params.x = (startX + deltaX.toInt())
+                            .coerceIn(0, (screen.widthPixels - viewWidth).coerceAtLeast(0))
+                        params.y = (startY + deltaY.toInt())
+                            .coerceIn(0, (screen.heightPixels - viewHeight).coerceAtLeast(0))
+                        try {
+                            windowManager.updateViewLayout(windowView, params)
+                        } catch (error: RuntimeException) {
+                            Log.e(TAG, "Não foi possível mover o menu flutuante.", error)
+                            publishStatus("Não consegui mover o menu flutuante: ${error.message}")
+                            dragging = false
+                        }
+                    }
+                    true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (dragging) {
+                        getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+                            .putInt(positionXKey, params.x)
+                            .putInt(positionYKey, params.y)
+                            .apply()
+                    } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        handle.performClick()
+                    }
+                    dragging = false
+                    true
+                }
+                else -> false
+            }
         }
     }
 
@@ -615,6 +732,18 @@ class DrawingAccessibilityService : AccessibilityService() {
                             val reason = failure?.let { " (${it.message ?: it.javaClass.simpleName})" }.orEmpty()
                             publishStatus("Não consegui verificar o seletor de cores$reason. Tente novamente.")
                             showColorPickerPrompt(bounds)
+                        } else if (!brushToolsConfigured &&
+                            targetPackage == DRAWING_APP_PACKAGE &&
+                            tools == null &&
+                            result.controls == null &&
+                            !result.isOpen
+                        ) {
+                            brushToolsConfigured = true
+                            Log.w(TAG, "Controles do lápis não reconhecidos; mantendo a ferramenta atual.")
+                            publishStatus(
+                                "Não reconheci a espessura automaticamente; vou manter o lápis atual e continuar com as cores."
+                            )
+                            continueColorPickerDetection(bounds, result, openingAttempted)
                         } else if (!brushToolsConfigured && targetPackage == DRAWING_APP_PACKAGE &&
                             result.controls != null
                         ) {
@@ -653,40 +782,8 @@ class DrawingAccessibilityService : AccessibilityService() {
                                     )
                                 }
                             }
-                        } else if (!brushToolsConfigured && targetPackage == DRAWING_APP_PACKAGE) {
-                            publishStatus(
-                                "Não reconheci os controles do lápis. Deixe a barra inferior visível e tente novamente."
-                            )
-                            showColorPickerPrompt(bounds)
-                        } else if (result.controls != null) {
-                            startDrawing(bounds, result.controls)
-                        } else if (result.isOpen) {
-                            publishStatus(
-                                "O seletor abriu, mas não reconheci os controles de cor. Feche outras janelas e tente novamente."
-                            )
-                            showColorPickerPrompt(bounds)
-                        } else if (openingAttempted) {
-                            publishStatus("Não consegui abrir o seletor de cores do WeeLife. Tente novamente.")
-                            showColorPickerPrompt(bounds)
-                        } else if (result.closedButton == null) {
-                            publishStatus(
-                                "Não encontrei o botão colorido do WeeLife. Deixe-o visível e tente novamente."
-                            )
-                            showColorPickerPrompt(bounds)
                         } else {
-                            publishStatus("Abrindo o seletor de cores do WeeLife...")
-                            dispatchTap(result.closedButton) { opened ->
-                                if (!isConnected) return@dispatchTap
-                                if (!opened) {
-                                    publishStatus("Não consegui abrir o seletor de cores do WeeLife. Tente novamente.")
-                                    showColorPickerPrompt(bounds)
-                                } else {
-                                    mainHandler.postDelayed(
-                                        { detectColorPicker(bounds, openingAttempted = true) },
-                                        COLOR_PICKER_OPEN_DELAY_MS
-                                    )
-                                }
-                            }
+                            continueColorPickerDetection(bounds, result, openingAttempted)
                         }
                     }
                 }
@@ -705,6 +802,47 @@ class DrawingAccessibilityService : AccessibilityService() {
             Log.e(TAG, "Não foi possível verificar o seletor de cores.", error)
             publishStatus("Não foi possível verificar a paleta: ${error.message}")
             showColorPickerPrompt(bounds)
+        }
+    }
+
+    private fun continueColorPickerDetection(
+        bounds: RectF,
+        result: ColorPickerDetection,
+        openingAttempted: Boolean
+    ) {
+        when {
+            result.controls != null -> startDrawing(bounds, result.controls)
+            result.isOpen -> {
+                publishStatus(
+                    "O seletor abriu, mas não reconheci os controles de cor. Feche outras janelas e tente novamente."
+                )
+                showColorPickerPrompt(bounds)
+            }
+            openingAttempted -> {
+                publishStatus("Não consegui abrir o seletor de cores do WeeLife. Tente novamente.")
+                showColorPickerPrompt(bounds)
+            }
+            result.closedButton == null -> {
+                publishStatus(
+                    "Não encontrei o botão colorido do WeeLife. Deixe-o visível e tente novamente."
+                )
+                showColorPickerPrompt(bounds)
+            }
+            else -> {
+                publishStatus("Abrindo o seletor de cores do WeeLife...")
+                dispatchTap(result.closedButton) { opened ->
+                    if (!isConnected) return@dispatchTap
+                    if (!opened) {
+                        publishStatus("Não consegui abrir o seletor de cores do WeeLife. Tente novamente.")
+                        showColorPickerPrompt(bounds)
+                    } else {
+                        mainHandler.postDelayed(
+                            { detectColorPicker(bounds, openingAttempted = true) },
+                            COLOR_PICKER_OPEN_DELAY_MS
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -1113,6 +1251,12 @@ class DrawingAccessibilityService : AccessibilityService() {
         isPaused = false
         removeProgressOverlay()
         removePrompt()
+        removePreviewView()
+        drawingBounds = null
+        colorPickerControls = null
+        selectedColor = null
+        isSelectingColor = false
+        brushToolsConfigured = false
         getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
             .putBoolean(KEY_PLAN_READY, false)
             .apply()

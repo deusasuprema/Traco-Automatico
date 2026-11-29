@@ -177,9 +177,9 @@ document.getElementById(id).style.display = 'none';
 <div class="mdl-layout mdl-js-layout mdl-layout--fixed-header">
   <header class="mdl-layout__header">
     <div class="mdl-layout__header-row">
-      <span class="mdl-layout-title">Lint Report: 119 warnings</span>
+      <span class="mdl-layout-title">Lint Report: 120 warnings</span>
       <div class="mdl-layout-spacer"></div>
-      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Sat Nov 28 12:07:21 BRT 2026 by AGP (8.9.2)</nav>
+      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Sun Nov 29 09:07:26 BRT 2026 by AGP (8.9.2)</nav>
     </div>
   </header>
   <div class="mdl-layout__drawer">
@@ -197,7 +197,7 @@ document.getElementById(id).style.display = 'none';
       <a class="mdl-navigation__link" href="#UnusedResources"><i class="material-icons warning-icon">warning</i>Unused resources (1)</a>
       <a class="mdl-navigation__link" href="#IconLauncherShape"><i class="material-icons warning-icon">warning</i>The launcher icon shape should use a distinct silhouette (5)</a>
       <a class="mdl-navigation__link" href="#MonochromeLauncherIcon"><i class="material-icons warning-icon">warning</i>Monochrome icon is not defined (1)</a>
-      <a class="mdl-navigation__link" href="#UseKtx"><i class="material-icons warning-icon">warning</i>Use KTX extension function (28)</a>
+      <a class="mdl-navigation__link" href="#UseKtx"><i class="material-icons warning-icon">warning</i>Use KTX extension function (29)</a>
       <a class="mdl-navigation__link" href="#ClickableViewAccessibility"><i class="material-icons warning-icon">warning</i>Accessibility in Custom Views (1)</a>
       <a class="mdl-navigation__link" href="#SetTextI18n"><i class="material-icons warning-icon">warning</i>TextView Internationalization (67)</a>
     </nav>
@@ -258,7 +258,7 @@ document.getElementById(id).style.display = 'none';
 <tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Productivity">Productivity</a>
 </td></tr>
 <tr>
-<td class="countColumn">28</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
+<td class="countColumn">29</td><td class="issueColumn"><i class="material-icons warning-icon">warning</i>
 <a href="#UseKtx">UseKtx</a>: Use KTX extension function</td></tr>
 <tr><td class="countColumn"></td><td class="categoryColumn"><a href="#Accessibility">Accessibility</a>
 </td></tr>
@@ -412,24 +412,24 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:440</span>: <span class="message">Use <code>@RequiresApi(Build.VERSION_CODES.R) instead of </code>@TargetApi` to propagate the requirement to callers of <code>recognizeCanvas</code></span><br /><pre class="errorlines">
-<span class="lineno">  437 </span>      quickAccessPanel = <span class="keyword">null</span>
-<span class="lineno">  438 </span>  }
-<span class="lineno">  439 </span>
-<span class="caretline"><span class="lineno">  440 </span>  <span class="warning"><span class="annotation">@TargetApi</span>(Build.VERSION_CODES.R)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  441 </span>  private <span class="keyword">fun</span> recognizeCanvas() {
-<span class="lineno">  442 </span>      <span class="keyword">if</span> (Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R) {
-<span class="lineno">  443 </span>          publishStatus(<span class="string">"O reconhecimento automático requer Android 11. Use “Marcar área manualmente”."</span>)
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:557</span>: <span class="message">Use <code>@RequiresApi(Build.VERSION_CODES.R) instead of </code>@TargetApi` to propagate the requirement to callers of <code>recognizeCanvas</code></span><br /><pre class="errorlines">
+<span class="lineno">  554 </span>      quickAccessPanel = <span class="keyword">null</span>
+<span class="lineno">  555 </span>  }
+<span class="lineno">  556 </span>
+<span class="caretline"><span class="lineno">  557 </span>  <span class="warning"><span class="annotation">@TargetApi</span>(Build.VERSION_CODES.R)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  558 </span>  private <span class="keyword">fun</span> recognizeCanvas() {
+<span class="lineno">  559 </span>      <span class="keyword">if</span> (Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R) {
+<span class="lineno">  560 </span>          publishStatus(<span class="string">"O reconhecimento automático requer Android 11. Use “Marcar área manualmente”."</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:574</span>: <span class="message">Use <code>@RequiresApi(Build.VERSION_CODES.R) instead of </code>@TargetApi` to propagate the requirement to callers of <code>detectColorPicker</code></span><br /><pre class="errorlines">
-<span class="lineno">  571 </span>        )
-<span class="lineno">  572 </span>    }
-<span class="lineno">  573 </span>
-<span class="caretline"><span class="lineno">  574 </span>    <span class="warning"><span class="annotation">@TargetApi</span>(Build.VERSION_CODES.R)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  575 </span>    private <span class="keyword">fun</span> detectColorPicker(bounds: RectF, openingAttempted: Boolean = <span class="keyword">false</span>) {
-<span class="lineno">  576 </span>        <span class="keyword">if</span> (Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R) {
-<span class="lineno">  577 </span>            publishStatus(<span class="string">"A seleção automática de cores requer Android 11 ou superior."</span>)
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:691</span>: <span class="message">Use <code>@RequiresApi(Build.VERSION_CODES.R) instead of </code>@TargetApi` to propagate the requirement to callers of <code>detectColorPicker</code></span><br /><pre class="errorlines">
+<span class="lineno">  688 </span>        )
+<span class="lineno">  689 </span>    }
+<span class="lineno">  690 </span>
+<span class="caretline"><span class="lineno">  691 </span>    <span class="warning"><span class="annotation">@TargetApi</span>(Build.VERSION_CODES.R)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  692 </span>    private <span class="keyword">fun</span> detectColorPicker(bounds: RectF, openingAttempted: Boolean = <span class="keyword">false</span>) {
+<span class="lineno">  693 </span>        <span class="keyword">if</span> (Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R) {
+<span class="lineno">  694 </span>            publishStatus(<span class="string">"A seleção automática de cores requer Android 11 ou superior."</span>)
 </pre>
 
 </div>
@@ -472,8 +472,8 @@ Dismiss</button>            </div>
 <div class="issue">
 <div class="warningslist">
 <span class="location"><a href="../../build.gradle.kts">../../build.gradle.kts</a>:17</span>: <span class="message">Missing x86_64 ABI support for ChromeOS</span><br /><pre class="errorlines">
-<span class="lineno"> 14 </span>        versionCode = 31
-<span class="lineno"> 15 </span>        versionName = "1.30"
+<span class="lineno"> 14 </span>        versionCode = 33
+<span class="lineno"> 15 </span>        versionName = "1.32"
 <span class="lineno"> 16 </span>        ndk {
 <span class="caretline"><span class="lineno"> 17 </span>            abiFilters += <span class="warning">listOf("arm64-v8a", "armeabi-v7a")</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
 <span class="lineno"> 18 </span>        }
@@ -620,24 +620,24 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:753</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
-<span class="lineno">  750 </span>            <span class="keyword">super</span>.onDraw(canvas)
-<span class="lineno">  751 </span>            canvas.saveLayer(<span class="number">0f</span>, <span class="number">0f</span>, width.toFloat(), height.toFloat(), <span class="keyword">null</span>)
-<span class="lineno">  752 </span>            canvas.drawColor(Color.argb(<span class="number">110</span>, <span class="number">17</span>, <span class="number">18</span>, <span class="number">30</span>))
-<span class="caretline"><span class="lineno">  753 </span>            <span class="keyword">val</span> location = <span class="warning">IntArray(<span class="number">2</span>)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  754 </span>            getLocationOnScreen(location)
-<span class="lineno">  755 </span>            <span class="keyword">val</span> localBounds = RectF(
-<span class="lineno">  756 </span>                bounds.left - location[<span class="number">0</span>],
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:891</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno">  888 </span>            <span class="keyword">super</span>.onDraw(canvas)
+<span class="lineno">  889 </span>            canvas.saveLayer(<span class="number">0f</span>, <span class="number">0f</span>, width.toFloat(), height.toFloat(), <span class="keyword">null</span>)
+<span class="lineno">  890 </span>            canvas.drawColor(Color.argb(<span class="number">110</span>, <span class="number">17</span>, <span class="number">18</span>, <span class="number">30</span>))
+<span class="caretline"><span class="lineno">  891 </span>            <span class="keyword">val</span> location = <span class="warning">IntArray(<span class="number">2</span>)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  892 </span>            getLocationOnScreen(location)
+<span class="lineno">  893 </span>            <span class="keyword">val</span> localBounds = RectF(
+<span class="lineno">  894 </span>                bounds.left - location[<span class="number">0</span>],
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:755</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
-<span class="lineno">  752 </span>            canvas.drawColor(Color.argb(<span class="number">110</span>, <span class="number">17</span>, <span class="number">18</span>, <span class="number">30</span>))
-<span class="lineno">  753 </span>            <span class="keyword">val</span> location = IntArray(<span class="number">2</span>)
-<span class="lineno">  754 </span>            getLocationOnScreen(location)
-<span class="caretline"><span class="lineno">  755 </span>            <span class="keyword">val</span> localBounds = <span class="warning">RectF(</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  756 </span>                bounds.left - location[<span class="number">0</span>],
-<span class="lineno">  757 </span>                bounds.top - location[<span class="number">1</span>],
-<span class="lineno">  758 </span>                bounds.right - location[<span class="number">0</span>],
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:893</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
+<span class="lineno">  890 </span>            canvas.drawColor(Color.argb(<span class="number">110</span>, <span class="number">17</span>, <span class="number">18</span>, <span class="number">30</span>))
+<span class="lineno">  891 </span>            <span class="keyword">val</span> location = IntArray(<span class="number">2</span>)
+<span class="lineno">  892 </span>            getLocationOnScreen(location)
+<span class="caretline"><span class="lineno">  893 </span>            <span class="keyword">val</span> localBounds = <span class="warning">RectF(</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  894 </span>                bounds.left - location[<span class="number">0</span>],
+<span class="lineno">  895 </span>                bounds.top - location[<span class="number">1</span>],
+<span class="lineno">  896 </span>                bounds.right - location[<span class="number">0</span>],
 </pre>
 
 <span class="location"><a href="../../src/main/java/com/tracolivre/automator/MainActivity.kt">../../src/main/java/com/tracolivre/automator/MainActivity.kt</a>:1353</span>: <span class="message">Avoid object allocations during draw/layout operations (preallocate and reuse instead)</span><br /><pre class="errorlines">
@@ -689,23 +689,23 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:442</span>: <span class="message">Unnecessary; <code>Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R</code> is never true here</span><br /><pre class="errorlines">
-<span class="lineno">  439 </span>
-<span class="lineno">  440 </span>  <span class="annotation">@TargetApi</span>(Build.VERSION_CODES.R)
-<span class="lineno">  441 </span>  private <span class="keyword">fun</span> recognizeCanvas() {
-<span class="caretline"><span class="lineno">  442 </span>      <span class="keyword">if</span> (<span class="warning">Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R</span>) {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  443 </span>          publishStatus(<span class="string">"O reconhecimento automático requer Android 11. Use “Marcar área manualmente”."</span>)
-<span class="lineno">  444 </span>          showDrawingPrompt()
-<span class="lineno">  445 </span>          <span class="keyword">return</span></pre>
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:559</span>: <span class="message">Unnecessary; <code>Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R</code> is never true here</span><br /><pre class="errorlines">
+<span class="lineno">  556 </span>
+<span class="lineno">  557 </span>  <span class="annotation">@TargetApi</span>(Build.VERSION_CODES.R)
+<span class="lineno">  558 </span>  private <span class="keyword">fun</span> recognizeCanvas() {
+<span class="caretline"><span class="lineno">  559 </span>      <span class="keyword">if</span> (<span class="warning">Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R</span>) {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  560 </span>          publishStatus(<span class="string">"O reconhecimento automático requer Android 11. Use “Marcar área manualmente”."</span>)
+<span class="lineno">  561 </span>          showDrawingPrompt()
+<span class="lineno">  562 </span>          <span class="keyword">return</span></pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:576</span>: <span class="message">Unnecessary; <code>Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R</code> is never true here</span><br /><pre class="errorlines">
-<span class="lineno">  573 </span>
-<span class="lineno">  574 </span>    <span class="annotation">@TargetApi</span>(Build.VERSION_CODES.R)
-<span class="lineno">  575 </span>    private <span class="keyword">fun</span> detectColorPicker(bounds: RectF, openingAttempted: Boolean = <span class="keyword">false</span>) {
-<span class="caretline"><span class="lineno">  576 </span>        <span class="keyword">if</span> (<span class="warning">Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R</span>) {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  577 </span>            publishStatus(<span class="string">"A seleção automática de cores requer Android 11 ou superior."</span>)
-<span class="lineno">  578 </span>            showColorPickerPrompt(bounds)
-<span class="lineno">  579 </span>            <span class="keyword">return</span></pre>
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:693</span>: <span class="message">Unnecessary; <code>Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R</code> is never true here</span><br /><pre class="errorlines">
+<span class="lineno">  690 </span>
+<span class="lineno">  691 </span>    <span class="annotation">@TargetApi</span>(Build.VERSION_CODES.R)
+<span class="lineno">  692 </span>    private <span class="keyword">fun</span> detectColorPicker(bounds: RectF, openingAttempted: Boolean = <span class="keyword">false</span>) {
+<span class="caretline"><span class="lineno">  693 </span>        <span class="keyword">if</span> (<span class="warning">Build.VERSION.SDK_INT &lt; Build.VERSION_CODES.R</span>) {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  694 </span>            publishStatus(<span class="string">"A seleção automática de cores requer Android 11 ou superior."</span>)
+<span class="lineno">  695 </span>            showColorPickerPrompt(bounds)
+<span class="lineno">  696 </span>            <span class="keyword">return</span></pre>
 
 <span class="location"><a href="../../src/main/res/mipmap-anydpi-v26">../../src/main/res/mipmap-anydpi-v26</a></span>: <span class="message">This folder configuration (<code>v26</code>) is unnecessary; <code>minSdkVersion</code> is 26. Merge all the resources in this folder into <code>mipmap-anydpi</code>.</span><br />
 </div>
@@ -939,7 +939,7 @@ Dismiss</button>            </div>
 <span class="lineno"> 188 </span>          (bounds.bottom - insetY).toInt()
 </pre>
 
-<button class="mdl-button mdl-js-button mdl-button--primary" id="UseKtxDivLink" onclick="reveal('UseKtxDiv');" />+ 23 More Occurrences...</button>
+<button class="mdl-button mdl-js-button mdl-button--primary" id="UseKtxDivLink" onclick="reveal('UseKtxDiv');" />+ 24 More Occurrences...</button>
 <div id="UseKtxDiv" style="display: none">
 <span class="location"><a href="../../src/main/java/com/tracolivre/automator/ColorPickerDetector.kt">../../src/main/java/com/tracolivre/automator/ColorPickerDetector.kt</a>:186</span>: <span class="message">Use the KTX extension function <code>Bitmap.get</code> instead?</span><br /><pre class="errorlines">
 <span class="lineno"> 183 </span>  <span class="keyword">val</span> insetX = bounds.width() * <span class="number">0.04f</span>
@@ -971,64 +971,74 @@ Dismiss</button>            </div>
 <span class="lineno"> 220 </span>        <span class="keyword">return</span> colorful
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:170</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno">  167 </span>          (preferences.getBoolean(KEY_PLAN_READY, <span class="keyword">false</span>) &amp;&amp; !isDrawing &amp;&amp; !isPaused))
-<span class="lineno">  168 </span>  ) {
-<span class="lineno">  169 </span>      targetPackage = wantedPackage
-<span class="caretline"><span class="lineno">  170 </span>      <span class="warning">preferences.edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  171 </span>          .putBoolean(KEY_AWAITING_TARGET, <span class="keyword">false</span>)
-<span class="lineno">  172 </span>          .putString(KEY_STATUS, <span class="string">"App de desenho aberto. Escolha o lápis e marque a área."</span>)
-<span class="lineno">  173 </span>          .apply()
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:176</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno">  173 </span>          (preferences.getBoolean(KEY_PLAN_READY, <span class="keyword">false</span>) &amp;&amp; !isDrawing &amp;&amp; !isPaused))
+<span class="lineno">  174 </span>  ) {
+<span class="lineno">  175 </span>      targetPackage = wantedPackage
+<span class="caretline"><span class="lineno">  176 </span>      <span class="warning">preferences.edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  177 </span>          .putBoolean(KEY_AWAITING_TARGET, <span class="keyword">false</span>)
+<span class="lineno">  178 </span>          .putString(KEY_STATUS, <span class="string">"App de desenho aberto. Escolha o lápis e marque a área."</span>)
+<span class="lineno">  179 </span>          .apply()
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:190</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno">  187 </span>        isConnected = <span class="keyword">false</span>
-<span class="lineno">  188 </span>        isDrawing = <span class="keyword">false</span>
-<span class="lineno">  189 </span>        isPaused = <span class="keyword">false</span>
-<span class="caretline"><span class="lineno">  190 </span>        <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  191 </span>            .putBoolean(KEY_IS_DRAWING, <span class="keyword">false</span>)
-<span class="lineno">  192 </span>            .apply()
-<span class="lineno">  193 </span>        removePrompt()
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:196</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno">  193 </span>        isConnected = <span class="keyword">false</span>
+<span class="lineno">  194 </span>        isDrawing = <span class="keyword">false</span>
+<span class="lineno">  195 </span>        isPaused = <span class="keyword">false</span>
+<span class="caretline"><span class="lineno">  196 </span>        <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  197 </span>            .putBoolean(KEY_IS_DRAWING, <span class="keyword">false</span>)
+<span class="lineno">  198 </span>            .apply()
+<span class="lineno">  199 </span>        removePrompt()
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:886</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno">  883 </span>            isDrawing = <span class="keyword">false</span>
-<span class="lineno">  884 </span>            isPaused = <span class="keyword">false</span>
-<span class="lineno">  885 </span>            removeProgressOverlay()
-<span class="caretline"><span class="lineno">  886 </span>            <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  887 </span>                .putBoolean(KEY_PLAN_READY, <span class="keyword">false</span>)
-<span class="lineno">  888 </span>                .apply()
-<span class="lineno">  889 </span>            publishStatus(<span class="string">"Desenho concluído."</span>)
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:501</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno">  498 </span>                }
+<span class="lineno">  499 </span>                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+<span class="lineno">  500 </span>                    <span class="keyword">if</span> (dragging) {
+<span class="caretline"><span class="lineno">  501 </span>                        <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  502 </span>                            .putInt(positionXKey, params.x)
+<span class="lineno">  503 </span>                            .putInt(positionYKey, params.y)
+<span class="lineno">  504 </span>                            .apply()
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1106</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 1103 </span>        removePrompt()
-<span class="lineno"> 1104 </span>        removeSelectionView()
-<span class="lineno"> 1105 </span>        stopDrawing(message)
-<span class="caretline"><span class="lineno"> 1106 </span>        <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1107 </span>            .putBoolean(KEY_AWAITING_TARGET, <span class="keyword">false</span>)
-<span class="lineno"> 1108 </span>            .apply()
-<span class="lineno"> 1109 </span>    }
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1024</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 1021 </span>            isDrawing = <span class="keyword">false</span>
+<span class="lineno"> 1022 </span>            isPaused = <span class="keyword">false</span>
+<span class="lineno"> 1023 </span>            removeProgressOverlay()
+<span class="caretline"><span class="lineno"> 1024 </span>            <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1025 </span>                .putBoolean(KEY_PLAN_READY, <span class="keyword">false</span>)
+<span class="lineno"> 1026 </span>                .apply()
+<span class="lineno"> 1027 </span>            publishStatus(<span class="string">"Desenho concluído."</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1116</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 1113 </span>        isPaused = <span class="keyword">false</span>
-<span class="lineno"> 1114 </span>        removeProgressOverlay()
-<span class="lineno"> 1115 </span>        removePrompt()
-<span class="caretline"><span class="lineno"> 1116 </span>        <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1117 </span>            .putBoolean(KEY_PLAN_READY, <span class="keyword">false</span>)
-<span class="lineno"> 1118 </span>            .apply()
-<span class="lineno"> 1119 </span>        publishStatus(message)
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1244</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 1241 </span>        removePrompt()
+<span class="lineno"> 1242 </span>        removeSelectionView()
+<span class="lineno"> 1243 </span>        stopDrawing(message)
+<span class="caretline"><span class="lineno"> 1244 </span>        <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1245 </span>            .putBoolean(KEY_AWAITING_TARGET, <span class="keyword">false</span>)
+<span class="lineno"> 1246 </span>            .apply()
+<span class="lineno"> 1247 </span>    }
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1123</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 1120 </span>    }
-<span class="lineno"> 1121 </span>
-<span class="lineno"> 1122 </span>    private <span class="keyword">fun</span> publishStatus(message: String) {
-<span class="caretline"><span class="lineno"> 1123 </span>        <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1124 </span>            .putBoolean(KEY_IS_DRAWING, isDrawing)
-<span class="lineno"> 1125 </span>            .putString(KEY_STATUS, message)
-<span class="lineno"> 1126 </span>            .apply()
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1260</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 1257 </span>        selectedColor = <span class="keyword">null</span>
+<span class="lineno"> 1258 </span>        isSelectingColor = <span class="keyword">false</span>
+<span class="lineno"> 1259 </span>        brushToolsConfigured = <span class="keyword">false</span>
+<span class="caretline"><span class="lineno"> 1260 </span>        <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1261 </span>            .putBoolean(KEY_PLAN_READY, <span class="keyword">false</span>)
+<span class="lineno"> 1262 </span>            .apply()
+<span class="lineno"> 1263 </span>        publishStatus(message)
+</pre>
+
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1267</span>: <span class="message">Use the KTX extension function <code>SharedPreferences.edit</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 1264 </span>    }
+<span class="lineno"> 1265 </span>
+<span class="lineno"> 1266 </span>    private <span class="keyword">fun</span> publishStatus(message: String) {
+<span class="caretline"><span class="lineno"> 1267 </span>        <span class="warning">getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1268 </span>            .putBoolean(KEY_IS_DRAWING, isDrawing)
+<span class="lineno"> 1269 </span>            .putString(KEY_STATUS, message)
+<span class="lineno"> 1270 </span>            .apply()
 </pre>
 
 <span class="location"><a href="../../src/main/java/com/tracolivre/automator/MainActivity.kt">../../src/main/java/com/tracolivre/automator/MainActivity.kt</a>:452</span>: <span class="message">Use the KTX extension function <code>String.toUri</code> instead?</span><br /><pre class="errorlines">
@@ -1253,14 +1263,14 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:815</span>: <span class="message">Custom view <code>AreaSelectionView</code> overrides <code>onTouchEvent</code> but not <code>performClick</code></span><br /><pre class="errorlines">
-<span class="lineno">  812 </span>            }
-<span class="lineno">  813 </span>        }
-<span class="lineno">  814 </span>
-<span class="caretline"><span class="lineno">  815 </span>        override <span class="keyword">fun</span> <span class="warning">onTouchEvent</span>(event: MotionEvent): Boolean {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  816 </span>            <span class="keyword">if</span> (event.action != MotionEvent.ACTION_UP) <span class="keyword">return</span> <span class="keyword">true</span>
-<span class="lineno">  817 </span>            <span class="keyword">val</span> point = PointF(event.rawX, event.rawY)
-<span class="lineno">  818 </span>            <span class="keyword">val</span> first = firstCorner
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:953</span>: <span class="message">Custom view <code>AreaSelectionView</code> overrides <code>onTouchEvent</code> but not <code>performClick</code></span><br /><pre class="errorlines">
+<span class="lineno">  950 </span>            }
+<span class="lineno">  951 </span>        }
+<span class="lineno">  952 </span>
+<span class="caretline"><span class="lineno">  953 </span>        override <span class="keyword">fun</span> <span class="warning">onTouchEvent</span>(event: MotionEvent): Boolean {&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  954 </span>            <span class="keyword">if</span> (event.action != MotionEvent.ACTION_UP) <span class="keyword">return</span> <span class="keyword">true</span>
+<span class="lineno">  955 </span>            <span class="keyword">val</span> point = PointF(event.rawX, event.rawY)
+<span class="lineno">  956 </span>            <span class="keyword">val</span> first = firstCorner
 </pre>
 
 </div>
@@ -1300,96 +1310,96 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:290</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno">  287 </span>    private <span class="keyword">fun</span> showQuickAccessBubble() {
-<span class="lineno">  288 </span>        <span class="keyword">if</span> (quickAccessBubble != <span class="keyword">null</span> || !isConnected || !targetIsForeground) <span class="keyword">return</span>
-<span class="lineno">  289 </span>        <span class="keyword">val</span> bubble = Button(<span class="keyword">this</span>).apply {
-<span class="caretline"><span class="lineno">  290 </span>            text = <span class="string">"</span><span class="warning"><span class="string">WL</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  291 </span>            textSize = <span class="number">12f</span>
-<span class="lineno">  292 </span>            isAllCaps = <span class="keyword">false</span>
-<span class="lineno">  293 </span>            minWidth = dp(<span class="number">48</span>)
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:306</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno">  303 </span>        <span class="keyword">val</span> y = preferences.getInt(KEY_MENU_BUBBLE_Y, dp(<span class="number">72</span>))
+<span class="lineno">  304 </span>            .coerceIn(<span class="number">0</span>, (screen.heightPixels - bubbleHeight).coerceAtLeast(<span class="number">0</span>))
+<span class="lineno">  305 </span>        <span class="keyword">val</span> bubble = Button(<span class="keyword">this</span>).apply {
+<span class="caretline"><span class="lineno">  306 </span>            text = <span class="string">"</span><span class="warning"><span class="string">WL</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  307 </span>            textSize = <span class="number">12f</span>
+<span class="lineno">  308 </span>            isAllCaps = <span class="keyword">false</span>
+<span class="lineno">  309 </span>            minWidth = dp(<span class="number">48</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:332</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno">  329 </span>            setBackgroundColor(Color.rgb(<span class="number">36</span>, <span class="number">36</span>, <span class="number">58</span>))
-<span class="lineno">  330 </span>        }
-<span class="lineno">  331 </span>        panel.addView(TextView(<span class="keyword">this</span>).apply {
-<span class="caretline"><span class="lineno">  332 </span>            text = <span class="string">"</span><span class="warning"><span class="string">WeeLife Line Art</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  333 </span>            textSize = <span class="number">14f</span>
-<span class="lineno">  334 </span>            setTextColor(Color.WHITE)
-<span class="lineno">  335 </span>        })
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:355</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno">  352 </span>            setBackgroundColor(Color.rgb(<span class="number">36</span>, <span class="number">36</span>, <span class="number">58</span>))
+<span class="lineno">  353 </span>        }
+<span class="lineno">  354 </span>        <span class="keyword">val</span> dragHandle = TextView(<span class="keyword">this</span>).apply {
+<span class="caretline"><span class="lineno">  355 </span>            text = <span class="string">"</span><span class="warning"><span class="string">WeeLife Line Art · arraste para mover</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  356 </span>            textSize = <span class="number">14f</span>
+<span class="lineno">  357 </span>            setTextColor(Color.WHITE)
+<span class="lineno">  358 </span>            setPadding(<span class="number">0</span>, dp(<span class="number">4</span>), <span class="number">0</span>, dp(<span class="number">6</span>))
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1001</span>: <span class="message">Do not concatenate text displayed with <code>setText</code>. Use resource string with placeholders.</span><br /><pre class="errorlines">
-<span class="lineno">  998 </span>        progressLabel = TextView(<span class="keyword">this</span>).apply {
-<span class="lineno">  999 </span>            setTextColor(Color.WHITE)
-<span class="lineno"> 1000 </span>            textSize = <span class="number">10f</span>
-<span class="caretline"><span class="lineno"> 1001 </span>            text = <span class="warning"><span class="string">"Desenhando $nextStroke de ${</span>strokes.size<span class="string">}..."</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1002 </span>        }
-<span class="lineno"> 1003 </span>        panel.addView(progressLabel)
-<span class="lineno"> 1004 </span>        panel.addView(Button(<span class="keyword">this</span>).apply {
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1139</span>: <span class="message">Do not concatenate text displayed with <code>setText</code>. Use resource string with placeholders.</span><br /><pre class="errorlines">
+<span class="lineno"> 1136 </span>        progressLabel = TextView(<span class="keyword">this</span>).apply {
+<span class="lineno"> 1137 </span>            setTextColor(Color.WHITE)
+<span class="lineno"> 1138 </span>            textSize = <span class="number">10f</span>
+<span class="caretline"><span class="lineno"> 1139 </span>            text = <span class="warning"><span class="string">"Desenhando $nextStroke de ${</span>strokes.size<span class="string">}..."</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1140 </span>        }
+<span class="lineno"> 1141 </span>        panel.addView(progressLabel)
+<span class="lineno"> 1142 </span>        panel.addView(Button(<span class="keyword">this</span>).apply {
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1001</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno">  998 </span>        progressLabel = TextView(<span class="keyword">this</span>).apply {
-<span class="lineno">  999 </span>            setTextColor(Color.WHITE)
-<span class="lineno"> 1000 </span>            textSize = <span class="number">10f</span>
-<span class="caretline"><span class="lineno"> 1001 </span>            text = <span class="string">"</span><span class="warning"><span class="string">Desenhando </span></span><span class="string">$nextStroke de ${</span>strokes.size<span class="string">}..."</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1002 </span>        }
-<span class="lineno"> 1003 </span>        panel.addView(progressLabel)
-<span class="lineno"> 1004 </span>        panel.addView(Button(<span class="keyword">this</span>).apply {
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1139</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 1136 </span>        progressLabel = TextView(<span class="keyword">this</span>).apply {
+<span class="lineno"> 1137 </span>            setTextColor(Color.WHITE)
+<span class="lineno"> 1138 </span>            textSize = <span class="number">10f</span>
+<span class="caretline"><span class="lineno"> 1139 </span>            text = <span class="string">"</span><span class="warning"><span class="string">Desenhando </span></span><span class="string">$nextStroke de ${</span>strokes.size<span class="string">}..."</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1140 </span>        }
+<span class="lineno"> 1141 </span>        panel.addView(progressLabel)
+<span class="lineno"> 1142 </span>        panel.addView(Button(<span class="keyword">this</span>).apply {
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1001</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno">  998 </span>        progressLabel = TextView(<span class="keyword">this</span>).apply {
-<span class="lineno">  999 </span>            setTextColor(Color.WHITE)
-<span class="lineno"> 1000 </span>            textSize = <span class="number">10f</span>
-<span class="caretline"><span class="lineno"> 1001 </span>            text = <span class="string">"Desenhando $nextStroke</span><span class="warning"><span class="string"> de </span></span><span class="string">${</span>strokes.size<span class="string">}..."</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1002 </span>        }
-<span class="lineno"> 1003 </span>        panel.addView(progressLabel)
-<span class="lineno"> 1004 </span>        panel.addView(Button(<span class="keyword">this</span>).apply {
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1139</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 1136 </span>        progressLabel = TextView(<span class="keyword">this</span>).apply {
+<span class="lineno"> 1137 </span>            setTextColor(Color.WHITE)
+<span class="lineno"> 1138 </span>            textSize = <span class="number">10f</span>
+<span class="caretline"><span class="lineno"> 1139 </span>            text = <span class="string">"Desenhando $nextStroke</span><span class="warning"><span class="string"> de </span></span><span class="string">${</span>strokes.size<span class="string">}..."</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1140 </span>        }
+<span class="lineno"> 1141 </span>        panel.addView(progressLabel)
+<span class="lineno"> 1142 </span>        panel.addView(Button(<span class="keyword">this</span>).apply {
 </pre>
 
 <button class="mdl-button mdl-js-button mdl-button--primary" id="SetTextI18nDivLink" onclick="reveal('SetTextI18nDiv');" />+ 62 More Occurrences...</button>
 <div id="SetTextI18nDiv" style="display: none">
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1005</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno"> 1002 </span>        }
-<span class="lineno"> 1003 </span>        panel.addView(progressLabel)
-<span class="lineno"> 1004 </span>        panel.addView(Button(<span class="keyword">this</span>).apply {
-<span class="caretline"><span class="lineno"> 1005 </span>            text = <span class="string">"</span><span class="warning"><span class="string">Pausar</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1006 </span>            textSize = <span class="number">10f</span>
-<span class="lineno"> 1007 </span>            minHeight = dp(<span class="number">38</span>)
-<span class="lineno"> 1008 </span>            setPadding(dp(<span class="number">2</span>), <span class="number">0</span>, dp(<span class="number">2</span>), <span class="number">0</span>)
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1143</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 1140 </span>        }
+<span class="lineno"> 1141 </span>        panel.addView(progressLabel)
+<span class="lineno"> 1142 </span>        panel.addView(Button(<span class="keyword">this</span>).apply {
+<span class="caretline"><span class="lineno"> 1143 </span>            text = <span class="string">"</span><span class="warning"><span class="string">Pausar</span></span><span class="string">"</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1144 </span>            textSize = <span class="number">10f</span>
+<span class="lineno"> 1145 </span>            minHeight = dp(<span class="number">38</span>)
+<span class="lineno"> 1146 </span>            setPadding(dp(<span class="number">2</span>), <span class="number">0</span>, dp(<span class="number">2</span>), <span class="number">0</span>)
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1067</span>: <span class="message">Do not concatenate text displayed with <code>setText</code>. Use resource string with placeholders.</span><br /><pre class="errorlines">
-<span class="lineno"> 1064 </span>    }
-<span class="lineno"> 1065 </span>
-<span class="lineno"> 1066 </span>    private <span class="keyword">fun</span> updateProgressOverlay() {
-<span class="caretline"><span class="lineno"> 1067 </span>        progressLabel?.text = <span class="warning"><span class="string">"Desenhando $nextStroke de ${</span>strokes.size<span class="string">}..."</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1068 </span>    }
-<span class="lineno"> 1069 </span>
-<span class="lineno"> 1070 </span>    private <span class="keyword">fun</span> pauseDrawing(message: String, showPrompt: Boolean) {
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1205</span>: <span class="message">Do not concatenate text displayed with <code>setText</code>. Use resource string with placeholders.</span><br /><pre class="errorlines">
+<span class="lineno"> 1202 </span>    }
+<span class="lineno"> 1203 </span>
+<span class="lineno"> 1204 </span>    private <span class="keyword">fun</span> updateProgressOverlay() {
+<span class="caretline"><span class="lineno"> 1205 </span>        progressLabel?.text = <span class="warning"><span class="string">"Desenhando $nextStroke de ${</span>strokes.size<span class="string">}..."</span></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1206 </span>    }
+<span class="lineno"> 1207 </span>
+<span class="lineno"> 1208 </span>    private <span class="keyword">fun</span> pauseDrawing(message: String, showPrompt: Boolean) {
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1067</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno"> 1064 </span>    }
-<span class="lineno"> 1065 </span>
-<span class="lineno"> 1066 </span>    private <span class="keyword">fun</span> updateProgressOverlay() {
-<span class="caretline"><span class="lineno"> 1067 </span>        progressLabel?.text = <span class="string">"</span><span class="warning"><span class="string">Desenhando </span></span><span class="string">$nextStroke de ${</span>strokes.size<span class="string">}..."</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1068 </span>    }
-<span class="lineno"> 1069 </span>
-<span class="lineno"> 1070 </span>    private <span class="keyword">fun</span> pauseDrawing(message: String, showPrompt: Boolean) {
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1205</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 1202 </span>    }
+<span class="lineno"> 1203 </span>
+<span class="lineno"> 1204 </span>    private <span class="keyword">fun</span> updateProgressOverlay() {
+<span class="caretline"><span class="lineno"> 1205 </span>        progressLabel?.text = <span class="string">"</span><span class="warning"><span class="string">Desenhando </span></span><span class="string">$nextStroke de ${</span>strokes.size<span class="string">}..."</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1206 </span>    }
+<span class="lineno"> 1207 </span>
+<span class="lineno"> 1208 </span>    private <span class="keyword">fun</span> pauseDrawing(message: String, showPrompt: Boolean) {
 </pre>
 
-<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1067</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
-<span class="lineno"> 1064 </span>    }
-<span class="lineno"> 1065 </span>
-<span class="lineno"> 1066 </span>    private <span class="keyword">fun</span> updateProgressOverlay() {
-<span class="caretline"><span class="lineno"> 1067 </span>        progressLabel?.text = <span class="string">"Desenhando $nextStroke</span><span class="warning"><span class="string"> de </span></span><span class="string">${</span>strokes.size<span class="string">}..."</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 1068 </span>    }
-<span class="lineno"> 1069 </span>
-<span class="lineno"> 1070 </span>    private <span class="keyword">fun</span> pauseDrawing(message: String, showPrompt: Boolean) {
+<span class="location"><a href="../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt">../../src/main/java/com/tracolivre/automator/DrawingAccessibilityService.kt</a>:1205</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">
+<span class="lineno"> 1202 </span>    }
+<span class="lineno"> 1203 </span>
+<span class="lineno"> 1204 </span>    private <span class="keyword">fun</span> updateProgressOverlay() {
+<span class="caretline"><span class="lineno"> 1205 </span>        progressLabel?.text = <span class="string">"Desenhando $nextStroke</span><span class="warning"><span class="string"> de </span></span><span class="string">${</span>strokes.size<span class="string">}..."</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 1206 </span>    }
+<span class="lineno"> 1207 </span>
+<span class="lineno"> 1208 </span>    private <span class="keyword">fun</span> pauseDrawing(message: String, showPrompt: Boolean) {
 </pre>
 
 <span class="location"><a href="../../src/main/java/com/tracolivre/automator/MainActivity.kt">../../src/main/java/com/tracolivre/automator/MainActivity.kt</a>:143</span>: <span class="message">String literal in <code>setText</code> can not be translated. Use Android resources instead.</span><br /><pre class="errorlines">

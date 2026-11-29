@@ -93,7 +93,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="440"
+            line="557"
             column="5"/>
     </issue>
 
@@ -109,7 +109,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="574"
+            line="691"
             column="5"/>
     </issue>
 
@@ -179,7 +179,7 @@
         errorLine2="                           ~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="753"
+            line="891"
             column="28"/>
     </issue>
 
@@ -195,7 +195,7 @@
         errorLine2="                              ^">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="755"
+            line="893"
             column="31"/>
     </issue>
 
@@ -227,7 +227,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="442"
+            line="559"
             column="13"/>
     </issue>
 
@@ -243,7 +243,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="576"
+            line="693"
             column="13"/>
     </issue>
 
@@ -491,7 +491,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="170"
+            line="176"
             column="13"/>
     </issue>
 
@@ -507,8 +507,24 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="190"
+            line="196"
             column="9"/>
+    </issue>
+
+    <issue
+        id="UseKtx"
+        severity="Warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?"
+        category="Productivity"
+        priority="6"
+        summary="Use KTX extension function"
+        explanation="The Android KTX libraries decorates the Android platform SDK as well as various libraries with more convenient extension functions available from Kotlin, allowing you to use default parameters, named parameters, and more."
+        errorLine1="                        getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()"
+        errorLine2="                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
+            line="501"
+            column="25"/>
     </issue>
 
     <issue
@@ -523,7 +539,7 @@
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="886"
+            line="1024"
             column="13"/>
     </issue>
 
@@ -539,7 +555,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1106"
+            line="1244"
             column="9"/>
     </issue>
 
@@ -555,7 +571,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1116"
+            line="1260"
             column="9"/>
     </issue>
 
@@ -571,7 +587,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1123"
+            line="1267"
             column="9"/>
     </issue>
 
@@ -811,7 +827,7 @@
         errorLine2="                     ~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="815"
+            line="953"
             column="22"/>
     </issue>
 
@@ -829,7 +845,7 @@
         errorLine2="                    ~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="290"
+            line="306"
             column="21"/>
     </issue>
 
@@ -843,11 +859,11 @@
         explanation="When calling `TextView#setText`&#xA;* Never call `Number#toString()` to format numbers; it will not handle fraction separators and locale-specific digits properly. Consider using `String#format` with proper format specifications (`%d` or `%f`) instead.&#xA;* Do not pass a string literal (e.g. &quot;Hello&quot;) to display text. Hardcoded text can not be properly translated to other languages. Consider using Android resource strings instead.&#xA;* Do not build messages by concatenating text chunks. Such messages can not be properly translated."
         url="https://developer.android.com/guide/topics/resources/localization.html"
         urls="https://developer.android.com/guide/topics/resources/localization.html"
-        errorLine1="            text = &quot;WeeLife Line Art&quot;"
-        errorLine2="                    ~~~~~~~~~~~~~~~~">
+        errorLine1="            text = &quot;WeeLife Line Art · arraste para mover&quot;"
+        errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="332"
+            line="355"
             column="21"/>
     </issue>
 
@@ -865,7 +881,7 @@
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1001"
+            line="1139"
             column="20"/>
     </issue>
 
@@ -883,7 +899,7 @@
         errorLine2="                    ~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1001"
+            line="1139"
             column="21"/>
     </issue>
 
@@ -901,7 +917,7 @@
         errorLine2="                                          ~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1001"
+            line="1139"
             column="43"/>
     </issue>
 
@@ -919,7 +935,7 @@
         errorLine2="                    ~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1005"
+            line="1143"
             column="21"/>
     </issue>
 
@@ -937,7 +953,7 @@
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1067"
+            line="1205"
             column="31"/>
     </issue>
 
@@ -955,7 +971,7 @@
         errorLine2="                               ~~~~~~~~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1067"
+            line="1205"
             column="32"/>
     </issue>
 
@@ -973,7 +989,7 @@
         errorLine2="                                                     ~~~~">
         <location
             file="C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\java\com\tracolivre\automator\DrawingAccessibilityService.kt"
-            line="1067"
+            line="1205"
             column="54"/>
     </issue>
 

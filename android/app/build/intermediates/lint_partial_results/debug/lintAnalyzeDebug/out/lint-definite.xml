@@ -75,12 +75,12 @@
             priority="0"/>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="440"
+            line="557"
             column="5"
-            startOffset="15953"
-            endLine="440"
+            startOffset="21100"
+            endLine="557"
             endColumn="38"
-            endOffset="15986"/>
+            endOffset="21133"/>
     </incident>
 
     <incident
@@ -97,12 +97,12 @@
             priority="0"/>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="574"
+            line="691"
             column="5"
-            startOffset="21863"
-            endLine="574"
+            startOffset="27010"
+            endLine="691"
             endColumn="38"
-            endOffset="21896"/>
+            endOffset="27043"/>
     </incident>
 
     <incident
@@ -139,12 +139,12 @@
         message="Avoid object allocations during draw/layout operations (preallocate and reuse instead)">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="753"
+            line="891"
             column="28"
-            startOffset="31162"
-            endLine="753"
+            startOffset="36672"
+            endLine="891"
             endColumn="39"
-            endOffset="31173"/>
+            endOffset="36683"/>
     </incident>
 
     <incident
@@ -153,12 +153,12 @@
         message="Avoid object allocations during draw/layout operations (preallocate and reuse instead)">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="755"
+            line="893"
             column="31"
-            startOffset="31246"
-            endLine="760"
+            startOffset="36756"
+            endLine="898"
             endColumn="14"
-            endOffset="31439"/>
+            endOffset="36949"/>
     </incident>
 
     <incident
@@ -182,12 +182,12 @@
         <fix-data conditional="false"/>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="442"
+            line="559"
             column="13"
-            startOffset="16035"
-            endLine="442"
+            startOffset="21182"
+            endLine="559"
             endColumn="58"
-            endOffset="16080"/>
+            endOffset="21227"/>
     </incident>
 
     <incident
@@ -197,12 +197,12 @@
         <fix-data conditional="false"/>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="576"
+            line="693"
             column="13"
-            startOffset="21995"
-            endLine="576"
+            startOffset="27142"
+            endLine="693"
             endColumn="58"
-            endOffset="22040"/>
+            endOffset="27187"/>
     </incident>
 
     <incident
@@ -520,8 +520,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="6432"
-                    endOffset="6436"/>
+                    startOffset="6737"
+                    endOffset="6741"/>
             </fix-replace>
             <fix-replace
                 description="Replace with ) {"
@@ -532,8 +532,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="6437"
-                    endOffset="6438"/>
+                    startOffset="6742"
+                    endOffset="6743"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -544,8 +544,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="6609"
-                    endOffset="6617"/>
+                    startOffset="6914"
+                    endOffset="6922"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -556,8 +556,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="6455"
-                    endOffset="6456"/>
+                    startOffset="6760"
+                    endOffset="6761"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -568,8 +568,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="6439"
-                    endOffset="6439"/>
+                    startOffset="6744"
+                    endOffset="6744"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -580,18 +580,18 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="6495"
-                    endOffset="6495"/>
+                    startOffset="6800"
+                    endOffset="6800"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="170"
+            line="176"
             column="13"
-            startOffset="6420"
-            endLine="170"
+            startOffset="6725"
+            endLine="176"
             endColumn="31"
-            endOffset="6438"/>
+            endOffset="6743"/>
     </incident>
 
     <incident
@@ -614,8 +614,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="7196"
-                    endOffset="7200"/>
+                    startOffset="7501"
+                    endOffset="7505"/>
             </fix-replace>
             <fix-replace
                 description="Replace with ) {"
@@ -626,8 +626,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="7201"
-                    endOffset="7202"/>
+                    startOffset="7506"
+                    endOffset="7507"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -638,8 +638,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="7262"
-                    endOffset="7270"/>
+                    startOffset="7567"
+                    endOffset="7575"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -650,8 +650,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="7215"
-                    endOffset="7216"/>
+                    startOffset="7520"
+                    endOffset="7521"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -662,18 +662,18 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="7203"
-                    endOffset="7203"/>
+                    startOffset="7508"
+                    endOffset="7508"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="190"
+            line="196"
             column="9"
-            startOffset="7148"
-            endLine="190"
+            startOffset="7453"
+            endLine="196"
             endColumn="63"
-            endOffset="7202"/>
+            endOffset="7507"/>
     </incident>
 
     <incident
@@ -696,8 +696,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="36591"
-                    endOffset="36595"/>
+                    startOffset="19327"
+                    endOffset="19331"/>
             </fix-replace>
             <fix-replace
                 description="Replace with ) {"
@@ -708,8 +708,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="36596"
-                    endOffset="36597"/>
+                    startOffset="19332"
+                    endOffset="19333"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -720,8 +720,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="36665"
-                    endOffset="36673"/>
+                    startOffset="19482"
+                    endOffset="19490"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -732,8 +732,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="36614"
-                    endOffset="36615"/>
+                    startOffset="19362"
+                    endOffset="19363"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -744,18 +744,112 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="36598"
-                    endOffset="36598"/>
+                    startOffset="19334"
+                    endOffset="19334"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+                    startOffset="19394"
+                    endOffset="19394"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="886"
+            line="501"
+            column="25"
+            startOffset="19279"
+            endLine="501"
+            endColumn="79"
+            endOffset="19333"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit"
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+                    startOffset="42101"
+                    endOffset="42105"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with ) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=") {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+                    startOffset="42106"
+                    endOffset="42107"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+                    startOffset="42175"
+                    endOffset="42183"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+                    startOffset="42124"
+                    endOffset="42125"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+                    startOffset="42108"
+                    endOffset="42108"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+            line="1024"
             column="13"
-            startOffset="36543"
-            endLine="886"
+            startOffset="42053"
+            endLine="1024"
             endColumn="67"
-            endOffset="36597"/>
+            endOffset="42107"/>
     </incident>
 
     <incident
@@ -778,8 +872,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45258"
-                    endOffset="45262"/>
+                    startOffset="50768"
+                    endOffset="50772"/>
             </fix-replace>
             <fix-replace
                 description="Replace with ) {"
@@ -790,8 +884,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45263"
-                    endOffset="45264"/>
+                    startOffset="50773"
+                    endOffset="50774"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -802,8 +896,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45329"
-                    endOffset="45337"/>
+                    startOffset="50839"
+                    endOffset="50847"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -814,8 +908,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45277"
-                    endOffset="45278"/>
+                    startOffset="50787"
+                    endOffset="50788"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -826,18 +920,18 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45265"
-                    endOffset="45265"/>
+                    startOffset="50775"
+                    endOffset="50775"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1106"
+            line="1244"
             column="9"
-            startOffset="45210"
-            endLine="1106"
+            startOffset="50720"
+            endLine="1244"
             endColumn="63"
-            endOffset="45264"/>
+            endOffset="50774"/>
     </incident>
 
     <incident
@@ -860,8 +954,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45554"
-                    endOffset="45558"/>
+                    startOffset="51255"
+                    endOffset="51259"/>
             </fix-replace>
             <fix-replace
                 description="Replace with ) {"
@@ -872,8 +966,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45559"
-                    endOffset="45560"/>
+                    startOffset="51260"
+                    endOffset="51261"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -884,8 +978,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45620"
-                    endOffset="45628"/>
+                    startOffset="51321"
+                    endOffset="51329"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -896,8 +990,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45573"
-                    endOffset="45574"/>
+                    startOffset="51274"
+                    endOffset="51275"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -908,18 +1002,18 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45561"
-                    endOffset="45561"/>
+                    startOffset="51262"
+                    endOffset="51262"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1116"
+            line="1260"
             column="9"
-            startOffset="45506"
-            endLine="1116"
+            startOffset="51207"
+            endLine="1260"
             endColumn="63"
-            endOffset="45560"/>
+            endOffset="51261"/>
     </incident>
 
     <incident
@@ -942,8 +1036,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45772"
-                    endOffset="45776"/>
+                    startOffset="51473"
+                    endOffset="51477"/>
             </fix-replace>
             <fix-replace
                 description="Replace with ) {"
@@ -954,8 +1048,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45777"
-                    endOffset="45778"/>
+                    startOffset="51478"
+                    endOffset="51479"/>
             </fix-replace>
             <fix-replace
                 description="Replace with }"
@@ -966,8 +1060,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45886"
-                    endOffset="45894"/>
+                    startOffset="51587"
+                    endOffset="51595"/>
             </fix-replace>
             <fix-replace
                 description="Delete &quot;.&quot;"
@@ -978,8 +1072,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45791"
-                    endOffset="45792"/>
+                    startOffset="51492"
+                    endOffset="51493"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -990,8 +1084,8 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45779"
-                    endOffset="45779"/>
+                    startOffset="51480"
+                    endOffset="51480"/>
             </fix-replace>
             <fix-replace
                 description="Replace with     "
@@ -1002,18 +1096,18 @@
                 priority="0">
                 <range
                     file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                    startOffset="45830"
-                    endOffset="45830"/>
+                    startOffset="51531"
+                    endOffset="51531"/>
             </fix-replace>
         </fix-composite>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1123"
+            line="1267"
             column="9"
-            startOffset="45724"
-            endLine="1123"
+            startOffset="51425"
+            endLine="1267"
             endColumn="63"
-            endOffset="45778"/>
+            endOffset="51479"/>
     </incident>
 
     <incident
@@ -1964,12 +2058,12 @@
         message="Custom view `AreaSelectionView` overrides `onTouchEvent` but not `performClick`">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="815"
+            line="953"
             column="22"
-            startOffset="33643"
-            endLine="815"
+            startOffset="39153"
+            endLine="953"
             endColumn="34"
-            endOffset="33655"/>
+            endOffset="39165"/>
     </incident>
 
     <incident
@@ -1978,12 +2072,12 @@
         message="String literal in `setText` can not be translated. Use Android resources instead.">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="290"
+            line="306"
             column="21"
-            startOffset="10612"
-            endLine="290"
+            startOffset="11441"
+            endLine="306"
             endColumn="23"
-            endOffset="10614"/>
+            endOffset="11443"/>
     </incident>
 
     <incident
@@ -1992,110 +2086,110 @@
         message="String literal in `setText` can not be translated. Use Android resources instead.">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="332"
+            line="355"
             column="21"
-            startOffset="12187"
-            endLine="332"
-            endColumn="37"
-            endOffset="12203"/>
-    </incident>
-
-    <incident
-        id="SetTextI18n"
-        severity="warning"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1001"
-            column="20"
-            startOffset="41099"
-            endLine="1001"
-            endColumn="66"
-            endOffset="41145"/>
-    </incident>
-
-    <incident
-        id="SetTextI18n"
-        severity="warning"
-        message="String literal in `setText` can not be translated. Use Android resources instead.">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1001"
-            column="21"
-            startOffset="41100"
-            endLine="1001"
-            endColumn="32"
-            endOffset="41111"/>
-    </incident>
-
-    <incident
-        id="SetTextI18n"
-        severity="warning"
-        message="String literal in `setText` can not be translated. Use Android resources instead.">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1001"
-            column="43"
-            startOffset="41122"
-            endLine="1001"
-            endColumn="47"
-            endOffset="41126"/>
-    </incident>
-
-    <incident
-        id="SetTextI18n"
-        severity="warning"
-        message="String literal in `setText` can not be translated. Use Android resources instead.">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1005"
-            column="21"
-            startOffset="41256"
-            endLine="1005"
-            endColumn="27"
-            endOffset="41262"/>
-    </incident>
-
-    <incident
-        id="SetTextI18n"
-        severity="warning"
-        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1067"
-            column="31"
-            startOffset="43948"
-            endLine="1067"
-            endColumn="77"
-            endOffset="43994"/>
-    </incident>
-
-    <incident
-        id="SetTextI18n"
-        severity="warning"
-        message="String literal in `setText` can not be translated. Use Android resources instead.">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1067"
-            column="32"
-            startOffset="43949"
-            endLine="1067"
-            endColumn="43"
-            endOffset="43960"/>
-    </incident>
-
-    <incident
-        id="SetTextI18n"
-        severity="warning"
-        message="String literal in `setText` can not be translated. Use Android resources instead.">
-        <location
-            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="1067"
-            column="54"
-            startOffset="43971"
-            endLine="1067"
+            startOffset="13279"
+            endLine="355"
             endColumn="58"
-            endOffset="43975"/>
+            endOffset="13316"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+            line="1139"
+            column="20"
+            startOffset="46609"
+            endLine="1139"
+            endColumn="66"
+            endOffset="46655"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+            line="1139"
+            column="21"
+            startOffset="46610"
+            endLine="1139"
+            endColumn="32"
+            endOffset="46621"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+            line="1139"
+            column="43"
+            startOffset="46632"
+            endLine="1139"
+            endColumn="47"
+            endOffset="46636"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+            line="1143"
+            column="21"
+            startOffset="46766"
+            endLine="1143"
+            endColumn="27"
+            endOffset="46772"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+            line="1205"
+            column="31"
+            startOffset="49458"
+            endLine="1205"
+            endColumn="77"
+            endOffset="49504"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+            line="1205"
+            column="32"
+            startOffset="49459"
+            endLine="1205"
+            endColumn="43"
+            endOffset="49470"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
+            line="1205"
+            column="54"
+            startOffset="49481"
+            endLine="1205"
+            endColumn="58"
+            endOffset="49485"/>
     </incident>
 
     <incident

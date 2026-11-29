@@ -78,17 +78,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                startOffset="15953"
-                endOffset="15986"/>
+                startOffset="21100"
+                endOffset="21133"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="440"
+            line="557"
             column="5"
-            startOffset="15953"
-            endLine="440"
+            startOffset="21100"
+            endLine="557"
             endColumn="38"
-            endOffset="15986"/>
+            endOffset="21133"/>
         <map>
             <condition minGE="30-∞"/>
         </map>
@@ -104,17 +104,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-                startOffset="21863"
-                endOffset="21896"/>
+                startOffset="27010"
+                endOffset="27043"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/tracolivre/automator/DrawingAccessibilityService.kt"
-            line="574"
+            line="691"
             column="5"
-            startOffset="21863"
-            endLine="574"
+            startOffset="27010"
+            endLine="691"
             endColumn="38"
-            endOffset="21896"/>
+            endOffset="27043"/>
         <map>
             <condition minGE="30-∞"/>
         </map>

@@ -11,8 +11,8 @@ android {
         applicationId = "com.tracolivre.automator"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31
-        versionName = "1.30"
+        versionCode = 33
+        versionName = "1.32"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }
@@ -38,7 +38,7 @@ android {
     }
 }
 
-tasks.register("prepareReleaseApk", org.gradle.api.tasks.Copy::class) {
+tasks.register("prepareReleaseApk", org.gradle.api.tasks.Sync::class) {
     dependsOn("assembleRelease")
     from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
     into(layout.buildDirectory.dir("outputs/weelife"))
