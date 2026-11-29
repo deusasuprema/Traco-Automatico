@@ -29,7 +29,6 @@ import android.webkit.WebViewClient
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -47,11 +46,6 @@ import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.mediapipe.framework.image.BitmapImageBuilder
-import com.google.mediapipe.framework.image.ByteBufferExtractor
-import com.google.mediapipe.tasks.core.BaseOptions
-import com.google.mediapipe.tasks.vision.core.RunningMode
-import com.google.mediapipe.tasks.vision.imagesegmenter.ImageSegmenter
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -63,11 +57,6 @@ import javax.net.ssl.HttpsURLConnection
 import kotlin.math.max
 
 private data class TargetApp(val label: String, val packageName: String)
-private data class TracePreparationResult(
-    val strokes: List<TraceStroke>,
-    val usedAi: Boolean,
-    val aiFallbackReason: String? = null
-)
 private data class UpdateRelease(
     val versionName: String,
     val title: String,
@@ -83,14 +72,12 @@ class MainActivity : ComponentActivity() {
         var isInForeground = false
             private set
 
-        private const val DRAWING_APP_PACKAGE = "com.newlang.weelife.sa"
         private const val UPDATE_API_URL =
             "https://api.github.com/repos/deusasuprema/Traco-Automatico/releases/latest"
         private const val UPDATE_DOWNLOAD_HOST = "github.com"
         private const val UPDATE_ASSET_NAME = "WeeLife Line Art.apk"
         private const val LEGACY_UPDATE_ASSET_NAME = "traco-automatico.apk"
         private const val MAX_UPDATE_SIZE = 100L * 1024L * 1024L
-        private val BRUSH_SIZES = DrawingAccessibilityService.BRUSH_SIZE_LABELS
         private const val INK = 0xff292843.toInt()
         private const val MUTED = 0xff77768c.toInt()
         private const val PURPLE = 0xff6858e8.toInt()
@@ -106,8 +93,6 @@ class MainActivity : ComponentActivity() {
     private lateinit var traceSummaryLabel: TextView
     private lateinit var tracePreviewButton: Button
     private lateinit var targetSpinner: Spinner
-    private lateinit var brushSizeLabel: TextView
-    private lateinit var aiEnhancement: CheckBox
     private lateinit var detailLabel: TextView
     private lateinit var detailSlider: SeekBar
     private lateinit var statusLabel: TextView
@@ -123,7 +108,6 @@ class MainActivity : ComponentActivity() {
     private var pendingUpdateApk: File? = null
     private lateinit var installPermissionLauncher: ActivityResultLauncher<Intent>
     private var imageSearchDialog: Dialog? = null
-    private var selectedBrushSize = TraceProcessor.recommendBrushSizeIndex(55)
     private var detail = 55
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -763,8 +747,7 @@ class MainActivity : ComponentActivity() {
         traceSummaryLabel.text = if (strokes.isEmpty()) {
             "Nenhum contorno detectado."
         } else {
-            val colorCount = strokes.map { it.color }.distinct().size
-            "${strokes.size} traços · $colorCount cores detectadas · detalhe $selectedDetail%"
+            "${strokes.size} traços · detalhe $selectedDetail%"
         }
         traceSummaryLabel.visibility = View.VISIBLE
     }
@@ -772,7 +755,7 @@ class MainActivity : ComponentActivity() {
     private fun prepareDrawing() {
         val target = targets.getOrNull(targetSpinner.selectedItemPosition)
         if (target == null) {
-            statusLabel.text = "Nenhum app de desenho compatível foi encontrado."
+            statusLabel.text = "Nenhum app inicializável foi encontrado."
             return
         }
         if (!isAccessibilityServiceEnabled()) {
@@ -802,11 +785,7 @@ class MainActivity : ComponentActivity() {
         chooseImageButton.isEnabled = false
         internetImageButton.isEnabled = false
         removeImageButton.isEnabled = false
-        statusLabel.text = if (aiEnhancement.isChecked) {
-            "Preparando com IA local. Na primeira vez, o modelo pode levar um pouco para carregar..."
-        } else {
-            "Preparando sua imagem..."
-        }
+        statusLabel.text = "Preparando sua imagem..."
         val imageForProcessing = bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: run {
             prepareButton.isEnabled = true
             chooseImageButton.isEnabled = true
@@ -816,42 +795,11 @@ class MainActivity : ComponentActivity() {
             return
         }
         val selectedDetail = detail
-        selectedBrushSize = TraceProcessor.recommendBrushSizeIndex(selectedDetail)
-        if (::brushSizeLabel.isInitialized) {
-            brushSizeLabel.text = BRUSH_SIZES[selectedBrushSize]
-        }
-        val useAiEnhancement = aiEnhancement.isChecked
         val imageAspect = bitmap.width.toFloat() / bitmap.height.toFloat()
         Thread {
             val result = try {
                 runCatching {
-                    if (!useAiEnhancement) {
-                        TracePreparationResult(
-                            TraceProcessor.trace(imageForProcessing, selectedDetail),
-                            usedAi = false
-                        )
-                    } else {
-                        try {
-                            val aiStrokes = traceWithOnDeviceAi(imageForProcessing, selectedDetail)
-                            if (aiStrokes.isNotEmpty()) {
-                                TracePreparationResult(aiStrokes, usedAi = true)
-                            } else {
-                                TracePreparationResult(
-                                    TraceProcessor.trace(imageForProcessing, selectedDetail),
-                                    usedAi = false,
-                                    aiFallbackReason = "a IA não encontrou um assunto nítido"
-                                )
-                            }
-                        } catch (aiError: Exception) {
-                            TracePreparationResult(
-                                TraceProcessor.trace(imageForProcessing, selectedDetail),
-                                usedAi = false,
-                                aiFallbackReason = aiError.cause?.message
-                                    ?: aiError.message
-                                    ?: aiError.javaClass.simpleName
-                            )
-                        }
-                    }
+                    TraceProcessor.trace(imageForProcessing, selectedDetail)
                 }
             } finally {
                 imageForProcessing.recycle()
@@ -861,27 +809,13 @@ class MainActivity : ComponentActivity() {
                 chooseImageButton.isEnabled = true
                 internetImageButton.isEnabled = true
                 removeImageButton.isEnabled = true
-                result.onSuccess { preparation ->
-                    val strokes = preparation.strokes
+                result.onSuccess { strokes ->
                     showTracePreview(strokes, selectedDetail)
-                    if (preparation.aiFallbackReason != null) {
-                        statusLabel.text = "A IA não ficou disponível (${preparation.aiFallbackReason}); vou usar o traçado local sem IA."
-                    }
                     if (strokes.isEmpty()) {
-                        statusLabel.text = if (useAiEnhancement && preparation.aiFallbackReason == null) {
-                            "A IA não encontrou contornos úteis. Tente outra imagem ou desative a separação por IA."
-                        } else {
-                            "Não encontrei contornos. Tente outra imagem ou ajuste o detalhe."
-                        }
+                        statusLabel.text = "Não encontrei contornos. Tente outra imagem ou ajuste o detalhe."
                         return@onSuccess
                     }
-                    queuePlan(
-                        strokes,
-                        imageAspect,
-                        target,
-                        preparation.usedAi,
-                        preparation.aiFallbackReason
-                    )
+                    queuePlan(strokes, imageAspect, target)
                 }.onFailure { error ->
                     statusLabel.text = "Não foi possível preparar o desenho: ${error.cause?.message ?: error.message}"
                 }
@@ -889,98 +823,29 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
-    private fun traceWithOnDeviceAi(bitmap: Bitmap, selectedDetail: Int): List<TraceStroke> {
-        val baseOptions = BaseOptions.builder()
-            .setModelAssetPath("deeplab_v3.tflite")
-            .build()
-        val segmenterOptions = ImageSegmenter.ImageSegmenterOptions.builder()
-            .setBaseOptions(baseOptions)
-            .setRunningMode(RunningMode.IMAGE)
-            .setOutputCategoryMask(true)
-            .setOutputConfidenceMasks(false)
-            .build()
-        val segmenter = ImageSegmenter.createFromOptions(this, segmenterOptions)
-        return try {
-            val result = segmenter.segment(BitmapImageBuilder(bitmap).build())
-            val mask = result.categoryMask().orElse(null)
-                ?: error("A IA não retornou a máscara do assunto.")
-            val maskWidth = mask.width
-            val maskHeight = mask.height
-            require(maskWidth > 0 && maskHeight > 0) { "A máscara de IA está vazia." }
-            val maskBytes = ByteBufferExtractor.extract(mask)
-            require(maskBytes.capacity() >= maskWidth * maskHeight) { "A máscara de IA está incompleta." }
-            val sourcePixels = IntArray(bitmap.width * bitmap.height)
-            bitmap.getPixels(sourcePixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
-            val foregroundPixels = IntArray(sourcePixels.size)
-            var foundForeground = false
-            for (y in 0 until bitmap.height) {
-                val maskY = (y.toLong() * maskHeight / bitmap.height).toInt()
-                for (x in 0 until bitmap.width) {
-                    val maskX = (x.toLong() * maskWidth / bitmap.width).toInt()
-                    val sourceIndex = y * bitmap.width + x
-                    val category = maskBytes.get(maskY * maskWidth + maskX).toInt() and 0xff
-                    if (category != 0) {
-                        foregroundPixels[sourceIndex] = sourcePixels[sourceIndex]
-                        foundForeground = true
-                    }
-                }
-            }
-            require(foundForeground) { "A IA não encontrou um objeto conhecido na imagem." }
-            val foreground = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
-            try {
-                foreground.setPixels(
-                    foregroundPixels,
-                    0,
-                    bitmap.width,
-                    0,
-                    0,
-                    bitmap.width,
-                    bitmap.height
-                )
-                TraceProcessor.trace(foreground, selectedDetail)
-            } finally {
-                foreground.recycle()
-            }
-        } finally {
-            segmenter.close()
-        }
-    }
-
     private fun queuePlan(
         strokes: List<TraceStroke>,
         imageAspect: Float,
-        target: TargetApp,
-        usedAi: Boolean,
-        aiFallbackReason: String?
+        target: TargetApp
     ) {
         try {
             require(strokes.isNotEmpty()) { "O desenho não contém traços." }
-            val mode = when {
-                usedAi -> " com IA local"
-                aiFallbackReason != null -> " no modo local sem IA"
-                else -> ""
-            }
-            val colorCount = strokes.map { it.color }.distinct().size
-            val orderedStrokes = strokes.groupBy { it.color }.values.flatten()
-            val warning = aiFallbackReason?.let {
-                "A IA não ficou disponível ($it); usei o traçado local sem IA. "
-            }.orEmpty()
-            DrawingPlanFile.write(this, orderedStrokes)
+            DrawingPlanFile.write(this, strokes)
             getSharedPreferences(DrawingAccessibilityService.PREFERENCES, MODE_PRIVATE)
                 .edit()
                 .putString(DrawingAccessibilityService.KEY_TARGET_PACKAGE, target.packageName)
+                .putString(DrawingAccessibilityService.KEY_TARGET_LABEL, target.label)
                 .putFloat(DrawingAccessibilityService.KEY_IMAGE_ASPECT, imageAspect)
-                .putInt(DrawingAccessibilityService.KEY_BRUSH_SIZE, selectedBrushSize)
                 .putBoolean(DrawingAccessibilityService.KEY_AWAITING_TARGET, true)
                 .putBoolean(DrawingAccessibilityService.KEY_PLAN_READY, true)
                 .putBoolean(DrawingAccessibilityService.KEY_IS_DRAWING, false)
                 .putString(
                     DrawingAccessibilityService.KEY_STATUS,
-                    "$warning Plano pronto: ${strokes.size} traços e $colorCount cores$mode."
+                    "Plano pronto: ${strokes.size} traços."
                 )
                 .apply()
             statusLabel.text =
-                "${warning}Tudo pronto: ${strokes.size} traços, $colorCount cores$mode. Abra “${target.label}” para desenhar."
+                "Tudo pronto: ${strokes.size} traços. Abra “${target.label}” e marque a área manualmente."
         } catch (error: Exception) {
             statusLabel.text = "Não foi possível preparar o desenho: ${error.message}"
         }
@@ -1049,12 +914,21 @@ class MainActivity : ComponentActivity() {
             val assets = release.getJSONArray("assets")
             val releaseAssets = (0 until assets.length())
                 .map(assets::getJSONObject)
+            fun normalizedAssetName(name: String) =
+                name.filter { it.isLetterOrDigit() }.lowercase()
+            val expectedAssetNames = setOf(
+                normalizedAssetName(UPDATE_ASSET_NAME),
+                normalizedAssetName(LEGACY_UPDATE_ASSET_NAME),
+                normalizedAssetName("WeeLife Line Art v$version.apk")
+            )
             val asset = releaseAssets.firstOrNull {
-                it.optString("name") == UPDATE_ASSET_NAME
-            } ?: releaseAssets.firstOrNull {
-                it.optString("name") == LEGACY_UPDATE_ASSET_NAME
+                normalizedAssetName(it.optString("name")) in expectedAssetNames
             } ?: error(
-                "O release não contém $UPDATE_ASSET_NAME nem $LEGACY_UPDATE_ASSET_NAME."
+                "O release não contém um APK do WeeLife Line Art. Arquivos publicados: " +
+                    releaseAssets.map { it.optString("name") }
+                        .filter { it.isNotBlank() }
+                        .ifEmpty { listOf("nenhum") }
+                        .joinToString()
             )
             val downloadUri = URI(asset.getString("browser_download_url"))
             require(
@@ -1233,6 +1107,10 @@ class MainActivity : ComponentActivity() {
 
     private fun loadTargetApps() {
         val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val selectedPackage = getSharedPreferences(
+            DrawingAccessibilityService.PREFERENCES,
+            MODE_PRIVATE
+        ).getString(DrawingAccessibilityService.KEY_TARGET_PACKAGE, null)
         targets = packageManager.queryIntentActivities(launcherIntent, 0)
             .map { result ->
                 TargetApp(
@@ -1240,15 +1118,21 @@ class MainActivity : ComponentActivity() {
                     result.activityInfo.packageName
                 )
             }
-            .filter { it.packageName == DRAWING_APP_PACKAGE }
+            .filter { it.packageName != packageName }
             .distinctBy { it.packageName }
-            .sortedWith(compareBy<TargetApp> { it.packageName != DRAWING_APP_PACKAGE }.thenBy { it.label.lowercase() })
+            .sortedWith(compareBy<TargetApp> { it.label.lowercase() }.thenBy { it.packageName })
 
-        val labels = if (targets.isEmpty()) listOf("Nenhum app compatível encontrado") else targets.map { it.label }
+        val labels = if (targets.isEmpty()) {
+            listOf("Nenhum app inicializável encontrado")
+        } else {
+            targets.map { it.label }
+        }
         targetSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).also {
             it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         }
         targetSpinner.isEnabled = targets.isNotEmpty()
+        val selectedIndex = targets.indexOfFirst { it.packageName == selectedPackage }
+        if (selectedIndex >= 0) targetSpinner.setSelection(selectedIndex, false)
     }
 
     private fun updateStatus() {
@@ -1271,29 +1155,11 @@ class MainActivity : ComponentActivity() {
         targetSpinner = Spinner(this)
         card.addView(targetSpinner, spacedParams(height = 48, top = 4, bottom = 12))
 
-        card.addView(makeText("Espessura recomendada", 14f, INK, bold = true))
-        brushSizeLabel = makeText(BRUSH_SIZES[selectedBrushSize], 16f, PURPLE, bold = true)
-        card.addView(brushSizeLabel, spacedParams(top = 6, bottom = 8))
         card.addView(makeText(
-            "Escolhida automaticamente conforme o detalhe. No WeeLife, o app selecionará o lápis e esta espessura ao iniciar.",
-            12f,
-            MUTED
-        ),
-            spacedParams(bottom = 14))
-
-        aiEnhancement = CheckBox(this).apply {
-            text = "Separar o assunto com IA local"
-            textSize = 14f
-            setTextColor(INK)
-            buttonTintList = android.content.res.ColorStateList.valueOf(PURPLE)
-            isChecked = true
-        }
-        card.addView(aiEnhancement)
-        card.addView(makeText(
-            "O processamento é feito no aparelho. A busca de imagens precisa de internet; o app não requer Google Play services.",
+            "Escolha um app instalado. O desenho usa os gestos e a ferramenta já selecionada nele; a compatibilidade depende do app aceitar toques.",
             11f,
             MUTED
-        ), spacedParams(top = 2, bottom = 14))
+        ), spacedParams(top = 8, bottom = 14))
 
         detailLabel = makeText("Detalhe sugerido pela imagem  ·  $detail%", 12f, INK, bold = true)
         card.addView(detailLabel)
@@ -1306,10 +1172,6 @@ class MainActivity : ComponentActivity() {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     detail = progress
                     detailLabel.text = "Detalhe  ·  $detail%"
-                    selectedBrushSize = TraceProcessor.recommendBrushSizeIndex(detail)
-                    if (::brushSizeLabel.isInitialized) {
-                        brushSizeLabel.text = BRUSH_SIZES[selectedBrushSize]
-                    }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
@@ -1322,7 +1184,7 @@ class MainActivity : ComponentActivity() {
 
     private inner class TracePreviewView : View(this@MainActivity) {
         private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xffe53955.toInt()
+            color = INK
             style = android.graphics.Paint.Style.STROKE
             strokeCap = android.graphics.Paint.Cap.ROUND
             strokeJoin = android.graphics.Paint.Join.ROUND
@@ -1349,7 +1211,6 @@ class MainActivity : ComponentActivity() {
             paint.strokeWidth = dp(1.5f) / contentWidth
             strokes.forEach { stroke ->
                 if (stroke.points.size >= 2) {
-                    paint.color = stroke.color
                     val path = android.graphics.Path()
                     path.moveTo(stroke.points.first().x, stroke.points.first().y)
                     for (pointIndex in 1 until stroke.points.size) {

@@ -2,9 +2,7 @@ package com.tracolivre.automator
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
-import android.annotation.TargetApi
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -14,11 +12,9 @@ import android.graphics.PointF
 import android.graphics.RectF
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.view.Display
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -30,15 +26,14 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import java.util.concurrent.Executors
 import kotlin.math.abs
 
 class DrawingAccessibilityService : AccessibilityService() {
     companion object {
         const val PREFERENCES = "drawing_flow"
         const val KEY_TARGET_PACKAGE = "target_package"
+        const val KEY_TARGET_LABEL = "target_label"
         const val KEY_IMAGE_ASPECT = "image_aspect"
-        const val KEY_BRUSH_SIZE = "brush_size"
         const val KEY_AWAITING_TARGET = "awaiting_target"
         const val KEY_PLAN_READY = "plan_ready"
         const val KEY_IS_DRAWING = "is_drawing"
@@ -48,19 +43,8 @@ class DrawingAccessibilityService : AccessibilityService() {
         private const val KEY_MENU_PANEL_X = "menu_panel_x"
         private const val KEY_MENU_PANEL_Y = "menu_panel_y"
 
-        private const val DRAWING_APP_PACKAGE = "com.newlang.weelife.sa"
-        internal val BRUSH_SIZE_LABELS = listOf(
-            "Muito fino",
-            "Fino",
-            "Médio-fino",
-            "Médio",
-            "Médio-grosso",
-            "Grosso"
-        )
         private const val DRAWING_SPEED_PIXELS_PER_SECOND = 1000f
         private const val MAX_STROKE_DURATION_MS = 2200L
-        private const val COLOR_PICKER_OPEN_DELAY_MS = 350L
-        private const val TOOL_SELECTION_DELAY_MS = 180L
         private const val TAG = "DrawingAccessibility"
 
         @Volatile
@@ -68,26 +52,7 @@ class DrawingAccessibilityService : AccessibilityService() {
             private set
     }
 
-    private fun selectDrawingTools(
-        controls: BrushControls,
-        brushSize: Int,
-        onFinished: (Boolean) -> Unit
-    ) {
-        dispatchTap(controls.pencilButton) { pencilSelected ->
-            if (!pencilSelected) {
-                onFinished(false)
-                return@dispatchTap
-            }
-            mainHandler.postDelayed({
-                dispatchTap(controls.sizeButtons[brushSize]) { sizeSelected ->
-                    onFinished(sizeSelected)
-                }
-            }, TOOL_SELECTION_DELAY_MS)
-        }
-    }
-
     private val mainHandler = Handler(Looper.getMainLooper())
-    private val screenshotExecutor = Executors.newSingleThreadExecutor()
     private lateinit var windowManager: WindowManager
     private var promptView: View? = null
     private var progressView: View? = null
@@ -99,10 +64,6 @@ class DrawingAccessibilityService : AccessibilityService() {
     private var targetPackage: String? = null
     private var strokes: List<TraceStroke> = emptyList()
     private var drawingBounds: RectF? = null
-    private var colorPickerControls: ColorPickerControls? = null
-    private var selectedColor: Int? = null
-    private var isSelectingColor = false
-    private var brushToolsConfigured = false
     private var nextStroke = 0
     private var isDrawing = false
     private var isPaused = false
@@ -144,7 +105,7 @@ class DrawingAccessibilityService : AccessibilityService() {
                 removeQuickAccessPanel()
                 removeQuickAccessBubble()
                 if (isDrawing) {
-                    pauseDrawing("Desenho pausado para abrir o WeeLife Line Art.", false)
+                    pauseDrawing("Desenho pausado para voltar ao app de controle.", false)
                 }
             }
             return
@@ -175,7 +136,7 @@ class DrawingAccessibilityService : AccessibilityService() {
             targetPackage = wantedPackage
             preferences.edit()
                 .putBoolean(KEY_AWAITING_TARGET, false)
-                .putString(KEY_STATUS, "App de desenho aberto. Escolha o lápis e marque a área.")
+                .putString(KEY_STATUS, "App de desenho aberto. Marque a área manualmente.")
                 .apply()
             mainHandler.post { showDrawingPrompt() }
         } else if (isDrawing && packageName != targetPackage) {
@@ -202,41 +163,23 @@ class DrawingAccessibilityService : AccessibilityService() {
         removeQuickAccessBubble()
         removeSelectionView()
         removePreviewView()
-        screenshotExecutor.shutdown()
         super.onDestroy()
     }
 
     private fun showDrawingPrompt() {
-        val isTargetApp = targetPackage == DRAWING_APP_PACKAGE
-        val actions = if (isTargetApp) {
-            listOf(
-                "Reconhecer lousa" to {
-                    removePrompt()
-                    recognizeCanvas()
-                },
-                "Marcar área manualmente" to {
-                    removePrompt()
-                    showAreaSelection()
-                },
-                "Cancelar" to { cancelFlow("Operação cancelada.") }
-            )
-        } else {
-            listOf(
-                "Marcar área manualmente" to {
-                    removePrompt()
-                    showAreaSelection()
-                },
-                "Cancelar" to { cancelFlow("Operação cancelada.") }
-            )
-        }
+        val targetLabel = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+            .getString(KEY_TARGET_LABEL, null)
+            ?: "app selecionado"
         showActionPanel(
-            "WeeLife Line Art",
-            if (isTargetApp) {
-                "O app escolherá o lápis e a espessura conforme o detalhe do desenho; depois, reconheça a lousa."
-            } else {
-                "Selecione o lápis e marque a área do desenho."
-            },
-            actions
+            "Desenhar em $targetLabel",
+            "Marque manualmente a área que receberá o desenho. O app precisa aceitar gestos de toque.",
+            listOf(
+                "Marcar área manualmente" to {
+                    removePrompt()
+                    showAreaSelection()
+                },
+                "Cancelar" to { cancelFlow("Operação cancelada.") }
+            )
         )
     }
 
@@ -252,11 +195,14 @@ class DrawingAccessibilityService : AccessibilityService() {
             setBackgroundColor(Color.rgb(36, 36, 58))
         }
 
-        panel.addView(TextView(this).apply {
+        val dragHandle = TextView(this).apply {
             text = title
             textSize = 14f
             setTextColor(Color.WHITE)
-        })
+            contentDescription = "$title. Arraste para mover o menu."
+            setPadding(0, 0, 0, dp(4))
+        }
+        panel.addView(dragHandle)
         panel.addView(TextView(this).apply {
             text = message
             textSize = 12f
@@ -272,16 +218,50 @@ class DrawingAccessibilityService : AccessibilityService() {
 
         promptView = panel
         try {
-            windowManager.addView(panel, WindowManager.LayoutParams(
-                minOf(dp(360), resources.displayMetrics.widthPixels - dp(32)),
+            val screen = resources.displayMetrics
+            val panelWidth = minOf(dp(360), (screen.widthPixels - dp(32)).coerceAtLeast(dp(1)))
+            val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+            val savedPosition = preferences.contains(KEY_MENU_PANEL_X) &&
+                preferences.contains(KEY_MENU_PANEL_Y)
+            val params = WindowManager.LayoutParams(
+                panelWidth,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT
             ).apply {
-                gravity = Gravity.CENTER
-            })
+                gravity = Gravity.TOP or Gravity.START
+                x = preferences.getInt(
+                    KEY_MENU_PANEL_X,
+                    ((screen.widthPixels - panelWidth) / 2).coerceAtLeast(0)
+                ).coerceIn(0, (screen.widthPixels - panelWidth).coerceAtLeast(0))
+                y = preferences.getInt(
+                    KEY_MENU_PANEL_Y,
+                    ((screen.heightPixels - dp(240)) / 2).coerceAtLeast(0)
+                ).coerceAtLeast(0)
+            }
+            attachDragHandle(
+                handle = dragHandle,
+                windowView = panel,
+                params = params,
+                positionXKey = KEY_MENU_PANEL_X,
+                positionYKey = KEY_MENU_PANEL_Y
+            )
+            windowManager.addView(panel, params)
+            panel.post {
+                if (promptView === panel && panel.isAttachedToWindow) {
+                    val maxX = (screen.widthPixels - panel.width).coerceAtLeast(0)
+                    val maxY = (screen.heightPixels - panel.height).coerceAtLeast(0)
+                    val nextX = if (savedPosition) params.x.coerceIn(0, maxX) else maxX / 2
+                    val nextY = if (savedPosition) params.y.coerceIn(0, maxY) else maxY / 2
+                    if (params.x != nextX || params.y != nextY) {
+                        params.x = nextX
+                        params.y = nextY
+                        windowManager.updateViewLayout(panel, params)
+                    }
+                }
+            }
         } catch (error: RuntimeException) {
             promptView = null
             val message = "Não consegui mostrar os controles sobre o app: ${error.message}"
@@ -554,74 +534,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         quickAccessPanel = null
     }
 
-    @TargetApi(Build.VERSION_CODES.R)
-    private fun recognizeCanvas() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            publishStatus("O reconhecimento automático requer Android 11. Use “Marcar área manualmente”.")
-            showDrawingPrompt()
-            return
-        }
-        publishStatus("Analisando a tela para encontrar a lousa...")
-        try {
-            takeScreenshot(Display.DEFAULT_DISPLAY, screenshotExecutor, object : TakeScreenshotCallback {
-                override fun onSuccess(screenshot: ScreenshotResult) {
-                    var failure: Exception? = null
-                    val bounds = try {
-                        val hardwareBuffer = screenshot.hardwareBuffer
-                        try {
-                            val captured = Bitmap.wrapHardwareBuffer(hardwareBuffer, screenshot.colorSpace)
-                                ?.copy(Bitmap.Config.ARGB_8888, false)
-                                ?: error("A captura da tela ficou vazia.")
-                            try {
-                                CanvasDetector.find(captured)
-                            } finally {
-                                captured.recycle()
-                            }
-                        } finally {
-                            hardwareBuffer.close()
-                        }
-                    } catch (error: Exception) {
-                        Log.e(TAG, "Falha ao reconhecer a lousa.", error)
-                        failure = error
-                        null
-                    }
-                    mainHandler.post {
-                        if (!isConnected) return@post
-                        if (failure != null) {
-                            val reason = failure?.let { it.message ?: it.javaClass.simpleName }
-                            publishStatus(
-                                "Falha no reconhecimento da lousa ($reason). Tente marcar a área manualmente."
-                            )
-                            showDrawingPrompt()
-                        } else if (bounds == null) {
-                            publishStatus("Não encontrei uma lousa nítida. Ajuste a tela e tente marcar a área manualmente.")
-                            showDrawingPrompt()
-                        } else {
-                            showRecognizedBounds(bounds, automatic = true)
-                        }
-                    }
-                }
-
-                override fun onFailure(errorCode: Int) {
-                    mainHandler.post {
-                        if (!isConnected) return@post
-                        publishStatus("Não consegui analisar a tela (código $errorCode). Tente marcar a área manualmente.")
-                        showDrawingPrompt()
-                    }
-                }
-            })
-        } catch (error: RuntimeException) {
-            Log.e(TAG, "Não foi possível iniciar a captura da tela.", error)
-            publishStatus(
-                "Não foi possível iniciar o reconhecimento (" +
-                    (error.message ?: error.javaClass.simpleName) +
-                    "). Tente marcar a área manualmente."
-            )
-            showDrawingPrompt()
-        }
-    }
-
-    private fun showRecognizedBounds(bounds: RectF, automatic: Boolean) {
+    private fun showAreaConfirmation(bounds: RectF) {
         removePreviewView()
         previewView = BoardPreviewView(bounds)
         try {
@@ -636,30 +549,22 @@ class DrawingAccessibilityService : AccessibilityService() {
             ))
         } catch (error: RuntimeException) {
             previewView = null
-            publishStatus("Não consegui mostrar a área reconhecida: ${error.message}")
+            publishStatus("Não consegui mostrar a área marcada: ${error.message}")
             showDrawingPrompt()
             return
         }
 
-        val toolInstructions = if (targetPackage == DRAWING_APP_PACKAGE) {
-            "O app selecionará automaticamente o lápis e a espessura recomendada. "
-        } else {
-            ""
-        }
-        publishStatus(
-            if (automatic) "Lousa reconhecida. Confira o retângulo destacado antes de desenhar."
-            else "Área marcada. Confira o retângulo antes de desenhar."
-        )
+        publishStatus("Área marcada. Confira o retângulo antes de desenhar.")
         showActionPanel(
-            if (automatic) "Lousa reconhecida" else "Área marcada",
-            "Confira o retângulo destacado. ${toolInstructions}O desenho ficará dentro desta área.",
+            "Área marcada",
+            "Confira a área destacada. Os traços ficarão dentro dela e serão enviados como gestos de toque.",
             listOf(
                 "Usar esta área" to {
                     removePrompt()
                     removePreviewView()
-                    showColorPickerPrompt(bounds)
+                    startDrawing(bounds)
                 },
-                (if (automatic) "Marcar manualmente" else "Marcar novamente") to {
+                "Marcar novamente" to {
                     removePrompt()
                     removePreviewView()
                     showAreaSelection()
@@ -667,217 +572,6 @@ class DrawingAccessibilityService : AccessibilityService() {
                 "Cancelar" to { cancelFlow("Operação cancelada.") }
             )
         )
-    }
-
-    private fun showColorPickerPrompt(bounds: RectF) {
-        brushToolsConfigured = false
-        showActionPanel(
-            "Preparar cores",
-            "Ao iniciar, o app escolherá o lápis e a espessura pelo detalhe do desenho, abrirá o seletor de cores e aplicará as cores detectadas.",
-            listOf(
-                "Iniciar desenho colorido" to {
-                    removePrompt()
-                    detectColorPicker(bounds)
-                },
-                "Voltar à área" to {
-                    removePrompt()
-                    showDrawingPrompt()
-                },
-                "Cancelar" to { cancelFlow("Operação cancelada.") }
-            )
-        )
-    }
-
-    @TargetApi(Build.VERSION_CODES.R)
-    private fun detectColorPicker(bounds: RectF, openingAttempted: Boolean = false) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            publishStatus("A seleção automática de cores requer Android 11 ou superior.")
-            showColorPickerPrompt(bounds)
-            return
-        }
-        publishStatus(
-            if (openingAttempted) "Verificando o seletor de cores do WeeLife..."
-            else "Localizando o seletor de cores do WeeLife..."
-        )
-        try {
-            takeScreenshot(Display.DEFAULT_DISPLAY, screenshotExecutor, object : TakeScreenshotCallback {
-                override fun onSuccess(screenshot: ScreenshotResult) {
-                    var detection: ColorPickerDetection? = null
-                    var brushControls: BrushControls? = null
-                    var failure: Exception? = null
-                    try {
-                        val hardwareBuffer = screenshot.hardwareBuffer
-                        try {
-                            val captured = Bitmap.wrapHardwareBuffer(hardwareBuffer, screenshot.colorSpace)
-                                ?.copy(Bitmap.Config.ARGB_8888, false)
-                                ?: error("A captura da tela ficou vazia.")
-                            try {
-                                detection = ColorPickerDetector.detect(captured)
-                                brushControls = BrushSizeDetector.detect(captured)
-                            } finally {
-                                captured.recycle()
-                            }
-                        } finally {
-                            hardwareBuffer.close()
-                        }
-                    } catch (error: Exception) {
-                        Log.e(TAG, "Falha ao detectar o seletor de cores.", error)
-                        failure = error
-                    }
-                    mainHandler.post {
-                        if (!isConnected) return@post
-                        val result = detection
-                        val tools = brushControls
-                        if (failure != null || result == null) {
-                            val reason = failure?.let { " (${it.message ?: it.javaClass.simpleName})" }.orEmpty()
-                            publishStatus("Não consegui verificar o seletor de cores$reason. Tente novamente.")
-                            showColorPickerPrompt(bounds)
-                        } else if (!brushToolsConfigured &&
-                            targetPackage == DRAWING_APP_PACKAGE &&
-                            tools == null &&
-                            result.controls == null &&
-                            !result.isOpen
-                        ) {
-                            brushToolsConfigured = true
-                            Log.w(TAG, "Controles do lápis não reconhecidos; mantendo a ferramenta atual.")
-                            publishStatus(
-                                "Não reconheci a espessura automaticamente; vou manter o lápis atual e continuar com as cores."
-                            )
-                            continueColorPickerDetection(bounds, result, openingAttempted)
-                        } else if (!brushToolsConfigured && targetPackage == DRAWING_APP_PACKAGE &&
-                            result.controls != null
-                        ) {
-                            publishStatus("Fechando o seletor para escolher o lápis e a espessura...")
-                            dispatchTap(result.controls.button) { closed ->
-                                if (!isConnected) return@dispatchTap
-                                if (!closed) {
-                                    publishStatus("Não consegui fechar o seletor de cores. Tente novamente.")
-                                    showColorPickerPrompt(bounds)
-                                } else {
-                                    mainHandler.postDelayed(
-                                        { detectColorPicker(bounds) },
-                                        COLOR_PICKER_OPEN_DELAY_MS
-                                    )
-                                }
-                            }
-                        } else if (!brushToolsConfigured && targetPackage == DRAWING_APP_PACKAGE &&
-                            tools != null
-                        ) {
-                            val brushSize = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
-                                .getInt(KEY_BRUSH_SIZE, 2)
-                                .coerceIn(0, BRUSH_SIZE_LABELS.lastIndex)
-                            publishStatus(
-                                "Selecionando lápis e espessura ${BRUSH_SIZE_LABELS[brushSize]}..."
-                            )
-                            selectDrawingTools(tools, brushSize) { selected ->
-                                if (!isConnected) return@selectDrawingTools
-                                if (!selected) {
-                                    publishStatus("Não consegui selecionar o lápis e a espessura. Tente novamente.")
-                                    showColorPickerPrompt(bounds)
-                                } else {
-                                    brushToolsConfigured = true
-                                    mainHandler.postDelayed(
-                                        { detectColorPicker(bounds) },
-                                        COLOR_PICKER_OPEN_DELAY_MS
-                                    )
-                                }
-                            }
-                        } else {
-                            continueColorPickerDetection(bounds, result, openingAttempted)
-                        }
-                    }
-                }
-
-                override fun onFailure(errorCode: Int) {
-                    mainHandler.post {
-                        if (!isConnected) return@post
-                        publishStatus(
-                            "Não consegui capturar a tela para verificar a paleta (código $errorCode). Tente novamente."
-                        )
-                        showColorPickerPrompt(bounds)
-                    }
-                }
-            })
-        } catch (error: RuntimeException) {
-            Log.e(TAG, "Não foi possível verificar o seletor de cores.", error)
-            publishStatus("Não foi possível verificar a paleta: ${error.message}")
-            showColorPickerPrompt(bounds)
-        }
-    }
-
-    private fun continueColorPickerDetection(
-        bounds: RectF,
-        result: ColorPickerDetection,
-        openingAttempted: Boolean
-    ) {
-        when {
-            result.controls != null -> startDrawing(bounds, result.controls)
-            result.isOpen -> {
-                publishStatus(
-                    "O seletor abriu, mas não reconheci os controles de cor. Feche outras janelas e tente novamente."
-                )
-                showColorPickerPrompt(bounds)
-            }
-            openingAttempted -> {
-                publishStatus("Não consegui abrir o seletor de cores do WeeLife. Tente novamente.")
-                showColorPickerPrompt(bounds)
-            }
-            result.closedButton == null -> {
-                publishStatus(
-                    "Não encontrei o botão colorido do WeeLife. Deixe-o visível e tente novamente."
-                )
-                showColorPickerPrompt(bounds)
-            }
-            else -> {
-                publishStatus("Abrindo o seletor de cores do WeeLife...")
-                dispatchTap(result.closedButton) { opened ->
-                    if (!isConnected) return@dispatchTap
-                    if (!opened) {
-                        publishStatus("Não consegui abrir o seletor de cores do WeeLife. Tente novamente.")
-                        showColorPickerPrompt(bounds)
-                    } else {
-                        mainHandler.postDelayed(
-                            { detectColorPicker(bounds, openingAttempted = true) },
-                            COLOR_PICKER_OPEN_DELAY_MS
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    private fun dispatchTap(point: PointF, onFinished: (Boolean) -> Unit) {
-        dispatchTouchPath(
-            point,
-            PointF(point.x + 0.1f, point.y + 0.1f),
-            100L,
-            onFinished
-        )
-    }
-
-    private fun dispatchTouchPath(
-        start: PointF,
-        end: PointF,
-        duration: Long,
-        onFinished: (Boolean) -> Unit
-    ) {
-        val path = Path().apply {
-            moveTo(start.x, start.y)
-            lineTo(end.x, end.y)
-        }
-        val gesture = GestureDescription.Builder()
-            .addStroke(GestureDescription.StrokeDescription(path, 0L, duration))
-            .build()
-        val accepted = dispatchGesture(gesture, object : GestureResultCallback() {
-            override fun onCompleted(gestureDescription: GestureDescription) {
-                onFinished(true)
-            }
-
-            override fun onCancelled(gestureDescription: GestureDescription) {
-                onFinished(false)
-            }
-        }, mainHandler)
-        if (!accepted) onFinished(false)
     }
 
     private inner class BoardPreviewView(private val bounds: RectF) : View(this@DrawingAccessibilityService) {
@@ -939,7 +633,7 @@ class DrawingAccessibilityService : AccessibilityService() {
             paint.textSize = dp(18).toFloat()
             paint.textAlign = Paint.Align.CENTER
             canvas.drawText(
-                if (firstCorner == null) "Toque no canto superior esquerdo do papel" else "Agora toque no canto inferior direito",
+                if (firstCorner == null) "Toque no canto superior esquerdo da área" else "Agora toque no canto inferior direito",
                 width / 2f,
                 dp(80).toFloat(),
                 paint
@@ -980,10 +674,10 @@ class DrawingAccessibilityService : AccessibilityService() {
             return
         }
         removeSelectionView()
-        showRecognizedBounds(bounds, automatic = false)
+        showAreaConfirmation(bounds)
     }
 
-    private fun startDrawing(bounds: RectF, controls: ColorPickerControls) {
+    private fun startDrawing(bounds: RectF) {
         try {
             val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
             targetPackage = preferences.getString(KEY_TARGET_PACKAGE, targetPackage)
@@ -999,14 +693,11 @@ class DrawingAccessibilityService : AccessibilityService() {
                 val fittedWidth = bounds.height() * imageAspect
                 RectF(bounds.centerX() - fittedWidth / 2f, bounds.top, bounds.centerX() + fittedWidth / 2f, bounds.bottom)
             }
-            colorPickerControls = controls
         } catch (error: Exception) {
             publishStatus("Não foi possível carregar os traços: ${error.message}")
             return
         }
         nextStroke = 0
-        selectedColor = null
-        isSelectingColor = false
         isDrawing = true
         isPaused = false
         targetIsForeground = true
@@ -1030,23 +721,6 @@ class DrawingAccessibilityService : AccessibilityService() {
 
         val bounds = drawingBounds ?: run {
             stopDrawing("Área de desenho indisponível.")
-            return
-        }
-        val desiredColor = strokes[nextStroke].color
-        if (selectedColor != desiredColor) {
-            if (isSelectingColor) return
-            isSelectingColor = true
-            publishStatus("Selecionando a cor ${String.format("#%06X", 0xFFFFFF and desiredColor)}...")
-            selectDrawingColor(desiredColor, openPicker = selectedColor != null) { success ->
-                isSelectingColor = false
-                if (!success) {
-                    stopDrawing("Não consegui ajustar a cor no WeeLife. Verifique a paleta e prepare o desenho novamente.")
-                    return@selectDrawingColor
-                }
-                selectedColor = desiredColor
-                if (!isDrawing) return@selectDrawingColor
-                dispatchNextBatch()
-            }
             return
         }
         val strokeIndex = nextStroke
@@ -1094,36 +768,6 @@ class DrawingAccessibilityService : AccessibilityService() {
         }, mainHandler)
 
         if (!accepted) pauseDrawing("O Android não aceitou o próximo traço.", true)
-    }
-
-    private fun selectDrawingColor(color: Int, openPicker: Boolean, onFinished: (Boolean) -> Unit) {
-        val controls = colorPickerControls
-        if (controls == null) {
-            onFinished(false)
-            return
-        }
-
-        fun tap(point: PointF, onCompleted: () -> Unit) {
-            dispatchTap(point) { success ->
-                if (success) onCompleted() else onFinished(false)
-            }
-        }
-
-        fun drag(start: PointF, end: PointF, onCompleted: () -> Unit) {
-            dispatchTouchPath(start, end, 300L) { success ->
-                if (success) onCompleted() else onFinished(false)
-            }
-        }
-
-        fun setColorAndClose() {
-            drag(controls.hueStartPoint(), controls.huePoint(color)) {
-                drag(controls.shadeStartPoint(), controls.shadePoint(color)) {
-                    tap(controls.button) { onFinished(true) }
-                }
-            }
-        }
-
-        if (openPicker) tap(controls.button, ::setColorAndClose) else setColorAndClose()
     }
 
     private fun showProgressOverlay() {
@@ -1253,10 +897,6 @@ class DrawingAccessibilityService : AccessibilityService() {
         removePrompt()
         removePreviewView()
         drawingBounds = null
-        colorPickerControls = null
-        selectedColor = null
-        isSelectingColor = false
-        brushToolsConfigured = false
         getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
             .putBoolean(KEY_PLAN_READY, false)
             .apply()
