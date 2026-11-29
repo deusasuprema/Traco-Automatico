@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">WeeLife Line Art</string>
     <string name="accessibility_service_name">WeeLife Line Art</string>
-    <string name="accessibility_description">Analisa a tela para reconhecer a lousa escolhida e envia gestos de desenho somente na área confirmada pelo usuário.</string>
+    <string name="accessibility_description">Envia gestos de desenho somente na área marcada manualmente pelo usuário.</string>
 </resources>
