@@ -14,8 +14,6 @@ object TraceProcessor {
     private const val MAX_SIDE = 220
     private const val MAX_STROKES = 1600
     private const val MAX_POINTS_PER_STROKE = 120
-    private const val MIN_RECOMMENDED_DETAIL = 40
-    private const val MAX_RECOMMENDED_DETAIL = 65
     fun recommendDetail(bitmap: Bitmap): Int {
         val scale = min(1f, MAX_SIDE.toFloat() / max(bitmap.width, bitmap.height))
         val width = max(2, (bitmap.width * scale).roundToInt())
@@ -52,7 +50,7 @@ object TraceProcessor {
         }
 
         val eligiblePixels = max(1, (width - 2) * (height - 2))
-        val targetEdgeDensity = 0.035f
+        val targetEdgeDensity = 0.022f
         var bestDetail = 55
         var bestDifference = Float.MAX_VALUE
         for (candidate in 15..85 step 5) {
@@ -78,7 +76,7 @@ object TraceProcessor {
                 bestDetail = candidate
             }
         }
-        return bestDetail.coerceIn(MIN_RECOMMENDED_DETAIL, MAX_RECOMMENDED_DETAIL)
+        return bestDetail
     }
 
     fun trace(bitmap: Bitmap, detail: Int): List<TraceStroke> {
@@ -206,6 +204,9 @@ object TraceProcessor {
         for (index in edges.indices) {
             if (edges[index] && !visited[index]) traceFrom(index)
             if (result.size >= MAX_STROKES) break
+        }
+        check(edges.indices.none { edges[it] && !visited[it] }) {
+            "A imagem gerou mais de $MAX_STROKES traços. Reduza o detalhe e prepare novamente."
         }
         return result
     }
