@@ -22,9 +22,9 @@ Com JDK 17 e Android SDK 35 instalados, abra esta pasta (`android`) no terminal 
 .\gradlew.bat prepareReleaseApk
 ```
 
-O arquivo será `app/build/outputs/weelife/WeeLife Line Art v1.34.apk`. A tarefa remove os demais APKs da pasta de saída para manter somente o release atual. Localmente, o release usa a chave debug deste computador; o workflow do GitHub exige os secrets acima para assinar com a mesma chave.
+O arquivo será `app/build/outputs/weelife/WeeLife Line Art v1.35.apk`. A tarefa remove os demais APKs da pasta de saída para manter somente o release atual. Localmente, o release usa a chave debug deste computador; o workflow do GitHub exige os secrets acima para assinar com a mesma chave.
 
-Para publicar a versão, envie a tag correspondente ao `versionName`, por exemplo `v1.34`. Atualize `versionCode` e `versionName` em `app/build.gradle.kts` antes de cada nova versão.
+Para publicar a versão, envie a tag correspondente ao `versionName`, por exemplo `v1.35`. Atualize `versionCode` e `versionName` em `app/build.gradle.kts` antes de cada nova versão.
 
 ## Usar
 
