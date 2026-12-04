@@ -4,7 +4,7 @@ O app transforma uma imagem escolhida pelo usuário em traços monocromáticos e
 
 ## Atualizar pelo GitHub
 
-O botão **Verificar atualização** consulta o último GitHub Release em `deusasuprema/Traco-Automatico`. O workflow `.github/workflows/release-android.yml` publica automaticamente um GitHub Release quando uma tag `v<versionName>` é enviada, anexando `WeeLife Line Art v<versionName>.apk`. O atualizador aceita variações de espaços, pontos e outros sinais de pontuação no nome do APK publicado.
+O app verifica atualizações no GitHub Release em `deusasuprema/Traco-Automatico`. O workflow `.github/workflows/release-android.yml` publica automaticamente um GitHub Release quando uma tag `v<versionName>` é enviada, anexando `WeeLife Line Art v<versionName>.apk` e registrando o `versionCode` nos metadados do release. O atualizador usa esse código crescente para reconhecer atualizações mesmo quando o formato visual do `versionName` muda.
 
 Antes de publicar, configure no GitHub os secrets `ANDROID_SIGNING_KEY_BASE64`, `ANDROID_SIGNING_STORE_PASSWORD`, `ANDROID_SIGNING_KEY_ALIAS` e `ANDROID_SIGNING_KEY_PASSWORD` com a mesma chave usada nas versões já instaladas. Para enviar a chave debug deste computador diretamente ao GitHub CLI sem imprimir o conteúdo no terminal:
 
@@ -22,9 +22,9 @@ Com JDK 17 e Android SDK 35 instalados, abra esta pasta (`android`) no terminal 
 .\gradlew.bat prepareReleaseApk
 ```
 
-O arquivo será `app/build/outputs/weelife/WeeLife Line Art v1.35.apk`. A tarefa remove os demais APKs da pasta de saída para manter somente o release atual. Localmente, o release usa a chave debug deste computador; o workflow do GitHub exige os secrets acima para assinar com a mesma chave.
+O arquivo será `app/build/outputs/weelife/WeeLife Line Art v1.0.1.apk`. A tarefa remove os demais APKs da pasta de saída para manter somente o release atual. Localmente, o release usa a chave debug deste computador; o workflow do GitHub exige os secrets acima para assinar com a mesma chave.
 
-Para publicar a versão, envie a tag correspondente ao `versionName`, por exemplo `v1.35`. Atualize `versionCode` e `versionName` em `app/build.gradle.kts` antes de cada nova versão.
+Para publicar a versão, envie a tag correspondente ao `versionName`, por exemplo `v1.0.1`. Incremente sempre `versionCode` em `app/build.gradle.kts`, mesmo quando reiniciar ou alterar o formato de `versionName`.
 
 ## Usar
 

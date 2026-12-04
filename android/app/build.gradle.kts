@@ -22,8 +22,8 @@ android {
         applicationId = "com.tracolivre.automator"
         minSdk = 26
         targetSdk = 35
-        versionCode = 36
-        versionName = "1.35"
+        versionCode = 37
+        versionName = "1.0.1"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         }

@@ -43,6 +43,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.core.content.FileProvider
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -59,6 +60,7 @@ import kotlin.math.max
 private data class TargetApp(val label: String, val packageName: String)
 private data class UpdateRelease(
     val versionName: String,
+    val versionCode: Long?,
     val title: String,
     val downloadUrl: String,
     val assetName: String,
@@ -883,7 +885,9 @@ class MainActivity : ComponentActivity() {
                 updateButton.isEnabled = true
                 result.onSuccess { release ->
                     val currentVersion = currentVersionName()
-                    if (compareVersions(release.versionName, currentVersion) <= 0) {
+                    val isNewer = release.versionCode?.let { it > currentVersionCode() }
+                        ?: (compareVersions(release.versionName, currentVersion) > 0)
+                    if (!isNewer) {
                         if (!automatic) {
                             statusLabel.text = "O WeeLife Line Art já está atualizado ($currentVersion)."
                         }
@@ -941,6 +945,11 @@ class MainActivity : ComponentActivity() {
             val tag = release.getString("tag_name")
             val version = tag.removePrefix("v").removePrefix("V")
             versionParts(version)
+            val versionCode = Regex("""<!--\s*android-version-code:(\d+)\s*-->""")
+                .find(release.optString("body"))
+                ?.groupValues
+                ?.getOrNull(1)
+                ?.toLongOrNull()
             val assets = release.getJSONArray("assets")
             val releaseAssets = (0 until assets.length())
                 .map(assets::getJSONObject)
@@ -972,6 +981,7 @@ class MainActivity : ComponentActivity() {
             require(assetSize <= MAX_UPDATE_SIZE) { "O APK publicado excede o limite de 100 MB." }
             return UpdateRelease(
                 versionName = version,
+                versionCode = versionCode,
                 title = release.optString("name").ifBlank { tag },
                 downloadUrl = downloadUri.toASCIIString(),
                 assetName = asset.getString("name"),
@@ -1060,7 +1070,11 @@ class MainActivity : ComponentActivity() {
             require(compareVersions(apkVersion, release.versionName) == 0) {
                 "A versão do APK não corresponde à versão publicada."
             }
-            require(compareVersions(apkVersion, currentVersionName()) > 0) {
+            val apkVersionCode = PackageInfoCompat.getLongVersionCode(archiveInfo)
+            require(release.versionCode == null || apkVersionCode == release.versionCode) {
+                "O versionCode do APK não corresponde à versão publicada."
+            }
+            require(apkVersionCode > currentVersionCode()) {
                 "O APK publicado não é mais recente que esta instalação."
             }
             if (downloadedApk.exists() && !downloadedApk.delete()) {
@@ -1115,6 +1129,10 @@ class MainActivity : ComponentActivity() {
     private fun currentVersionName(): String =
         packageManager.getPackageInfo(packageName, 0).versionName
             ?: error("O app não informa a versão instalada.")
+
+    private fun currentVersionCode(): Long = PackageInfoCompat.getLongVersionCode(
+        packageManager.getPackageInfo(packageName, 0)
+    )
 
     private fun compareVersions(left: String, right: String): Int {
         val leftParts = versionParts(left)
