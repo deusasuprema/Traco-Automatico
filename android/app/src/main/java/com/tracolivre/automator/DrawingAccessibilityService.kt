@@ -150,6 +150,13 @@ class DrawingAccessibilityService : AccessibilityService() {
         stopDrawing("Acessibilidade foi interrompida.")
     }
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        isConnected = false
+        Log.w(TAG, "Serviço de acessibilidade desvinculado pelo sistema.")
+        publishStatus("A Acessibilidade está ativada nas configurações, mas o serviço foi desconectado.")
+        return super.onUnbind(intent)
+    }
+
     override fun onDestroy() {
         isConnected = false
         isDrawing = false
