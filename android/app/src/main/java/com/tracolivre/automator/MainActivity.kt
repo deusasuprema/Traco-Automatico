@@ -74,6 +74,8 @@ class MainActivity : ComponentActivity() {
 
         private const val UPDATE_API_URL =
             "https://api.github.com/repos/deusasuprema/Traco-Automatico/releases/latest"
+        private const val UPDATE_PREFERENCES = "app_updates"
+        private const val KEY_LAST_AUTO_PROMPTED_VERSION = "last_auto_prompted_version"
         private const val UPDATE_DOWNLOAD_HOST = "github.com"
         private const val UPDATE_ASSET_NAME = "WeeLife Line Art.apk"
         private const val LEGACY_UPDATE_ASSET_NAME = "traco-automatico.apk"
@@ -105,6 +107,7 @@ class MainActivity : ComponentActivity() {
     private var selectedBitmap: Bitmap? = null
     private var imageDownloadThread: Thread? = null
     private var updateThread: Thread? = null
+    private var updatePromptDialog: AlertDialog? = null
     private var pendingUpdateApk: File? = null
     private lateinit var installPermissionLauncher: ActivityResultLauncher<Intent>
     private var imageSearchDialog: Dialog? = null
@@ -130,6 +133,7 @@ class MainActivity : ComponentActivity() {
         buildInterface()
         loadTargetApps()
         updateStatus()
+        checkForUpdates(automatic = true)
     }
 
     override fun onResume() {
@@ -147,6 +151,7 @@ class MainActivity : ComponentActivity() {
         imageDownloadThread?.interrupt()
         updateThread?.interrupt()
         imageSearchDialog?.dismiss()
+        updatePromptDialog?.dismiss()
         selectedBitmap?.recycle()
         super.onDestroy()
     }
@@ -862,10 +867,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun checkForUpdates() {
+    private fun checkForUpdates(automatic: Boolean = false) {
         if (updateThread?.isAlive == true) return
         updateButton.isEnabled = false
-        statusLabel.text = "Verificando atualizações..."
+        if (!automatic) statusLabel.text = "Verificando atualizações..."
         updateThread = Thread({
             val result = try {
                 Result.success(fetchLatestRelease())
@@ -879,15 +884,19 @@ class MainActivity : ComponentActivity() {
                 result.onSuccess { release ->
                     val currentVersion = currentVersionName()
                     if (compareVersions(release.versionName, currentVersion) <= 0) {
-                        statusLabel.text = "O WeeLife Line Art já está atualizado ($currentVersion)."
+                        if (!automatic) {
+                            statusLabel.text = "O WeeLife Line Art já está atualizado ($currentVersion)."
+                        }
                     } else {
-                        downloadAndInstallUpdate(release)
+                        showUpdateAvailable(release, automatic)
                     }
                 }.onFailure { error ->
-                    statusLabel.text = if (error is NoPublishedUpdateException) {
-                        error.message ?: "Ainda não há uma versão publicada no GitHub."
-                    } else {
-                        "Não foi possível verificar atualizações: ${error.message ?: error.javaClass.simpleName}"
+                    if (!automatic) {
+                        statusLabel.text = if (error is NoPublishedUpdateException) {
+                            error.message ?: "Ainda não há uma versão publicada no GitHub."
+                        } else {
+                            "Não foi possível verificar atualizações: ${error.message ?: error.javaClass.simpleName}"
+                        }
                     }
                 }
             }
@@ -895,6 +904,27 @@ class MainActivity : ComponentActivity() {
             isDaemon = true
             start()
         }
+    }
+
+    private fun showUpdateAvailable(release: UpdateRelease, automatic: Boolean) {
+        if (updatePromptDialog?.isShowing == true) return
+        val preferences = getSharedPreferences(UPDATE_PREFERENCES, MODE_PRIVATE)
+        if (automatic && preferences.getString(KEY_LAST_AUTO_PROMPTED_VERSION, null) == release.versionName) {
+            return
+        }
+        if (automatic) {
+            preferences.edit()
+                .putString(KEY_LAST_AUTO_PROMPTED_VERSION, release.versionName)
+                .apply()
+        }
+        updatePromptDialog = AlertDialog.Builder(this)
+            .setTitle("Nova atualização disponível")
+            .setMessage("${release.title} (versão ${release.versionName}) já pode ser instalada.")
+            .setNegativeButton("Depois", null)
+            .setPositiveButton("Atualizar agora") { _, _ -> downloadAndInstallUpdate(release) }
+            .setOnDismissListener { updatePromptDialog = null }
+            .create()
+            .also { it.show() }
     }
 
     private fun fetchLatestRelease(): UpdateRelease {

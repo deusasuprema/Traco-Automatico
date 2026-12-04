@@ -179,8 +179,12 @@ class DrawingAccessibilityService : AccessibilityService() {
             ?: "app selecionado"
         showActionPanel(
             "Desenhar em $targetLabel",
-            "Marque manualmente a área que receberá o desenho. O app precisa aceitar gestos de toque.",
+            "Escolha a marcação da lousa. Confira a área antes de iniciar; o app precisa aceitar gestos de toque.",
             listOf(
+                "Área pronta como na imagem" to {
+                    removePrompt()
+                    showPresetAreaSelection()
+                },
                 "Marcar área manualmente" to {
                     removePrompt()
                     showAreaSelection()
@@ -188,6 +192,17 @@ class DrawingAccessibilityService : AccessibilityService() {
                 "Cancelar" to { cancelFlow("Operação cancelada.") }
             )
         )
+    }
+
+    private fun showPresetAreaSelection() {
+        val metrics = resources.displayMetrics
+        val bounds = RectF(
+            metrics.widthPixels * 0.17f,
+            metrics.heightPixels * 0.23f,
+            metrics.widthPixels * 0.83f,
+            metrics.heightPixels * 0.70f
+        )
+        showAreaConfirmation(bounds)
     }
 
     private fun showActionPanel(
@@ -630,39 +645,70 @@ class DrawingAccessibilityService : AccessibilityService() {
 
     private inner class AreaSelectionView : View(this@DrawingAccessibilityService) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private var firstCorner: PointF? = null
-        private var firstMarker: PointF? = null
+        private val clearXfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+        private var dragStart: PointF? = null
+        private var dragEnd: PointF? = null
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
+            canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
             canvas.drawColor(Color.argb(145, 17, 18, 30))
+            val start = dragStart
+            val end = dragEnd
+            if (start != null && end != null) {
+                val location = IntArray(2)
+                getLocationOnScreen(location)
+                val bounds = RectF(
+                    minOf(start.x, end.x) - location[0],
+                    minOf(start.y, end.y) - location[1],
+                    maxOf(start.x, end.x) - location[0],
+                    maxOf(start.y, end.y) - location[1]
+                )
+                paint.xfermode = clearXfermode
+                canvas.drawRect(bounds, paint)
+                paint.xfermode = null
+                paint.color = Color.rgb(107, 92, 231)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = dp(4).toFloat()
+                canvas.drawRect(bounds, paint)
+                paint.style = Paint.Style.FILL
+            }
+            canvas.restore()
             paint.color = Color.WHITE
             paint.textSize = dp(18).toFloat()
             paint.textAlign = Paint.Align.CENTER
             canvas.drawText(
-                if (firstCorner == null) "Toque no canto superior esquerdo da área" else "Agora toque no canto inferior direito",
+                "Arraste para contornar a área da lousa",
                 width / 2f,
                 dp(80).toFloat(),
                 paint
             )
-            firstMarker?.let { point ->
-                paint.color = Color.rgb(107, 92, 231)
-                canvas.drawCircle(point.x, point.y, dp(10).toFloat(), paint)
-            }
         }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
-            if (event.action != MotionEvent.ACTION_UP) return true
-            val point = PointF(event.rawX, event.rawY)
-            val first = firstCorner
-            if (first == null) {
-                firstCorner = point
-                val location = IntArray(2)
-                getLocationOnScreen(location)
-                firstMarker = PointF(point.x - location[0], point.y - location[1])
-                invalidate()
-            } else {
-                finishAreaSelection(first, point)
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    dragStart = PointF(event.rawX, event.rawY)
+                    dragEnd = dragStart
+                    invalidate()
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (dragStart != null) {
+                        dragEnd = PointF(event.rawX, event.rawY)
+                        invalidate()
+                    }
+                }
+                MotionEvent.ACTION_UP -> {
+                    val start = dragStart
+                    if (start != null) {
+                        finishAreaSelection(start, PointF(event.rawX, event.rawY))
+                    }
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    dragStart = null
+                    dragEnd = null
+                    invalidate()
+                }
             }
             return true
         }
