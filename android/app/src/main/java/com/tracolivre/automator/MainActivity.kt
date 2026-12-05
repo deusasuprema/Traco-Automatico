@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -43,6 +44,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.core.content.FileProvider
+import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.ViewCompat
@@ -83,6 +85,7 @@ class MainActivity : ComponentActivity() {
         private const val LEGACY_UPDATE_ASSET_NAME = "traco-automatico.apk"
         private const val MAX_UPDATE_SIZE = 100L * 1024L * 1024L
         private const val ACCESSIBILITY_BIND_GRACE_MS = 5000L
+        private const val TAG = "MainActivity"
         private const val INK = 0xff292843.toInt()
         private const val MUTED = 0xff77768c.toInt()
         private const val PURPLE = 0xff6858e8.toInt()
@@ -144,7 +147,10 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         isInForeground = true
-        if (::statusLabel.isInitialized) scheduleAccessibilityStatusCheck()
+        if (::statusLabel.isInitialized) {
+            synchronizeAccessibilityKeepAlive()
+            scheduleAccessibilityStatusCheck()
+        }
     }
 
     override fun onPause() {
@@ -888,13 +894,23 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun isAccessibilityServiceEnabled(): Boolean {
-        val enabledServices = Settings.Secure.getString(
-            contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ).orEmpty()
-        val expected = ComponentName(this, DrawingAccessibilityService::class.java)
-        return enabledServices.split(':').any { entry ->
-            ComponentName.unflattenFromString(entry) == expected
+        return DrawingAccessibilityService.isEnabled(this)
+    }
+
+    private fun synchronizeAccessibilityKeepAlive() {
+        val intent = Intent(this, AccessibilityKeepAliveService::class.java)
+        if (!isAccessibilityServiceEnabled()) {
+            stopService(intent)
+            return
+        }
+        try {
+            ContextCompat.startForegroundService(this, intent)
+        } catch (error: IllegalStateException) {
+            Log.e(TAG, "Não foi possível manter o serviço de Acessibilidade em primeiro plano.", error)
+            statusLabel.text = "O Android não permitiu manter a Acessibilidade ativa em segundo plano."
+        } catch (error: SecurityException) {
+            Log.e(TAG, "Permissão insuficiente para manter a Acessibilidade em primeiro plano.", error)
+            statusLabel.text = "Falta uma permissão do Android para manter a Acessibilidade ativa."
         }
     }
 

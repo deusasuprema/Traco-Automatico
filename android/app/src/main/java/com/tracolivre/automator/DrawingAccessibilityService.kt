@@ -2,6 +2,8 @@ package com.tracolivre.automator
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Color
@@ -14,6 +16,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.Gravity
@@ -61,6 +64,17 @@ class DrawingAccessibilityService : AccessibilityService() {
         @Volatile
         var isConnected = false
             private set
+
+        fun isEnabled(context: Context): Boolean {
+            val enabledServices = Settings.Secure.getString(
+                context.contentResolver,
+                Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            ).orEmpty()
+            val expected = ComponentName(context, DrawingAccessibilityService::class.java)
+            return enabledServices.split(':').any { entry ->
+                ComponentName.unflattenFromString(entry) == expected
+            }
+        }
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -170,6 +184,9 @@ class DrawingAccessibilityService : AccessibilityService() {
         isConnected = false
         Log.w(TAG, "Serviço de acessibilidade desvinculado pelo sistema.")
         publishStatus("A Acessibilidade está ativada nas configurações, mas o serviço foi desconectado.")
+        if (!isEnabled(this)) {
+            stopService(Intent(this, AccessibilityKeepAliveService::class.java))
+        }
         return super.onUnbind(intent)
     }
 

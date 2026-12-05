@@ -2,4 +2,9 @@
     <string name="app_name">WeeLife Line Art</string>
     <string name="accessibility_service_name">WeeLife Line Art</string>
     <string name="accessibility_description">Envia gestos de desenho somente na área marcada manualmente pelo usuário.</string>
+    <string name="accessibility_keep_alive_channel">Acessibilidade</string>
+    <string name="accessibility_keep_alive_channel_description">Mantém ativo o serviço de Acessibilidade do WeeLife Line Art.</string>
+    <string name="accessibility_keep_alive_title">Acessibilidade ativa</string>
+    <string name="accessibility_keep_alive_text">Mantendo o serviço disponível em segundo plano.</string>
+    <string name="accessibility_keep_alive_reason">Keeps the user-enabled drawing accessibility service available while the app is in use.</string>
 </resources>

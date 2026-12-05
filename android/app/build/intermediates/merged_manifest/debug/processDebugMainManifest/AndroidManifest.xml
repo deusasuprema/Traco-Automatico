@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.tracolivre.automator"
-    android:versionCode="37"
+    android:versionCode="42"
     android:versionName="1.0.1" >
 
     <uses-sdk
@@ -10,6 +10,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
 
     <queries>
         <intent>
@@ -68,6 +70,14 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/drawing_accessibility_service" />
+        </service>
+        <service
+            android:name="com.tracolivre.automator.AccessibilityKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" >
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="@string/accessibility_keep_alive_reason" />
         </service>
 
         <provider
