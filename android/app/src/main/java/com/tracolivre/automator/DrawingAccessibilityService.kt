@@ -52,10 +52,11 @@ class DrawingAccessibilityService : AccessibilityService() {
         private const val DRAWING_SPEED_PIXELS_PER_SECOND = 1000f
         private const val MAX_STROKE_DURATION_MS = 2200L
         private const val TAG = "DrawingAccessibility"
-        private const val BOARD_LEFT_FRACTION = 0.171f
-        private const val BOARD_TOP_FRACTION = 0.240f
-        private const val BOARD_RIGHT_FRACTION = 0.828f
-        private const val BOARD_BOTTOM_FRACTION = 0.702f
+        // Fractions are relative to the embedded game screen, not the full reference image.
+        private const val BOARD_LEFT_FRACTION = 0.135f
+        private const val BOARD_TOP_FRACTION = 0.073f
+        private const val BOARD_RIGHT_FRACTION = 0.865f
+        private const val BOARD_BOTTOM_FRACTION = 0.835f
 
         @Volatile
         var isConnected = false
@@ -87,12 +88,6 @@ class DrawingAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         Log.i(TAG, "Serviço de acessibilidade conectado pelo sistema.")
-        markServiceConnected()
-    }
-
-    override fun onRebind(intent: Intent?) {
-        super.onRebind(intent)
-        Log.i(TAG, "Serviço de acessibilidade reconectado pelo sistema.")
         markServiceConnected()
     }
 
@@ -175,7 +170,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         isConnected = false
         Log.w(TAG, "Serviço de acessibilidade desvinculado pelo sistema.")
         publishStatus("A Acessibilidade está ativada nas configurações, mas o serviço foi desconectado.")
-        return true
+        return super.onUnbind(intent)
     }
 
     override fun onDestroy() {

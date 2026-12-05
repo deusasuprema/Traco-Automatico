@@ -32,7 +32,7 @@ Para publicar a versão, envie a tag correspondente ao `versionName`, por exempl
 2. Ative **WeeLife Line Art** nas configurações de Acessibilidade do Android.
 3. Volte ao app e toque em **Preparar desenho**.
 4. Abra o app de destino escolhido nas configurações.
-5. Escolha um dos três modos de área: **Tocar em dois cantos**, **Área automática (estimada pela posição da lousa na imagem de referência)** ou **Arrastar para marcar**. Confira a prévia e escolha **Usar esta área**; se necessário, marque novamente.
+5. Escolha um dos três modos de área: **Tocar em dois cantos**, **Área automática (moldura ajustada à tela do jogo da imagem de referência)** ou **Arrastar para marcar**. Confira a prévia e escolha **Usar esta área**; se necessário, marque novamente.
 6. Antes de iniciar, selecione manualmente no app de destino a ferramenta, a cor e a espessura desejadas. O app envia os traços como gestos e não altera esses controles.
 7. Para atualizar, toque em **Verificar atualização** na tela principal e confirme no instalador do Android.
 
