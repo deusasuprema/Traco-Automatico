@@ -1,4 +1,4 @@
-#Sat Dec 05 16:42:55 BRT 2026
+#Sat Dec 05 17:38:06 BRT 2026
 base.2=C\:\\Users\\Administrator\\Documents\\GitHub\\Traco Automatico\\android\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\1\\classes.dex
 path.2=1/classes.dex
 base.1=C\:\\Users\\Administrator\\Documents\\GitHub\\Traco Automatico\\android\\app\\build\\intermediates\\dex\\debug\\mergeProjectDexDebug\\0\\classes.dex

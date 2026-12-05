@@ -54,6 +54,7 @@ class DrawingAccessibilityService : AccessibilityService() {
 
         private const val DRAWING_SPEED_PIXELS_PER_SECOND = 1000f
         private const val MAX_STROKE_DURATION_MS = 2200L
+        private const val QUICK_ACCESS_HIDE_DELAY_MS = 500L
         private const val TAG = "DrawingAccessibility"
         // Fractions are relative to the embedded game screen, not the full reference image.
         private const val BOARD_LEFT_FRACTION = 0.135f
@@ -78,6 +79,12 @@ class DrawingAccessibilityService : AccessibilityService() {
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val hideQuickAccessRunnable = Runnable {
+        if (!targetIsForeground && !MainActivity.isInForeground) {
+            removeQuickAccessPanel()
+            removeQuickAccessBubble()
+        }
+    }
     private lateinit var windowManager: WindowManager
     private var promptView: View? = null
     private var progressView: View? = null
@@ -132,6 +139,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         if (packageName == this.packageName) {
             if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && MainActivity.isInForeground) {
                 targetIsForeground = false
+                mainHandler.removeCallbacks(hideQuickAccessRunnable)
                 removeQuickAccessPanel()
                 removeQuickAccessBubble()
                 if (isDrawing) {
@@ -151,11 +159,12 @@ class DrawingAccessibilityService : AccessibilityService() {
             return
         }
         if (isTargetApp) {
+            mainHandler.removeCallbacks(hideQuickAccessRunnable)
             targetPackage = wantedPackage
             showQuickAccessBubble()
         } else if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-            removeQuickAccessPanel()
-            removeQuickAccessBubble()
+            mainHandler.removeCallbacks(hideQuickAccessRunnable)
+            mainHandler.postDelayed(hideQuickAccessRunnable, QUICK_ACCESS_HIDE_DELAY_MS)
         }
 
         val returnedToTarget = isTargetApp && !wasTargetForeground && targetIsForeground
