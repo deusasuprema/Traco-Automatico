@@ -113,6 +113,7 @@ class MainActivity : ComponentActivity() {
     private var pendingUpdateApk: File? = null
     private lateinit var installPermissionLauncher: ActivityResultLauncher<Intent>
     private var imageSearchDialog: Dialog? = null
+    private var accessibilityRetryPending = false
     private var detail = 55
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -771,9 +772,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (!DrawingAccessibilityService.isConnected) {
-            statusLabel.text =
-                "A Acessibilidade está marcada como ativa, mas o serviço não conectou. Desative e ative “WeeLife Line Art” nas configurações."
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            waitForAccessibilityConnection()
             return
         }
 
@@ -828,6 +827,28 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }.start()
+    }
+
+    private fun waitForAccessibilityConnection() {
+        if (accessibilityRetryPending) return
+        accessibilityRetryPending = true
+        prepareButton.isEnabled = false
+        statusLabel.text = "Aguardando a conexão do serviço de Acessibilidade..."
+        statusLabel.postDelayed({
+            accessibilityRetryPending = false
+            if (isFinishing || isDestroyed) return@postDelayed
+            prepareButton.isEnabled = true
+            if (!isAccessibilityServiceEnabled()) {
+                statusLabel.text = "Ative a Acessibilidade e toque novamente em Preparar desenho."
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            } else if (DrawingAccessibilityService.isConnected) {
+                prepareDrawing()
+            } else {
+                statusLabel.text =
+                    "A Acessibilidade está marcada como ativa, mas o serviço não conectou. Confira a configuração do WeeLife Line Art."
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+        }, 2000L)
     }
 
     private fun queuePlan(

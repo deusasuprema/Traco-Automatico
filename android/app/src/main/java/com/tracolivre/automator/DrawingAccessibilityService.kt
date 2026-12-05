@@ -14,6 +14,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.os.Handler
 import android.os.Looper
+import android.util.DisplayMetrics
 import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
@@ -29,6 +30,11 @@ import android.widget.Toast
 import kotlin.math.abs
 
 class DrawingAccessibilityService : AccessibilityService() {
+    private enum class AreaSelectionMode {
+        TWO_CORNERS,
+        DRAG
+    }
+
     companion object {
         const val PREFERENCES = "drawing_flow"
         const val KEY_TARGET_PACKAGE = "target_package"
@@ -76,6 +82,15 @@ class DrawingAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
+        markServiceConnected()
+    }
+
+    override fun onRebind(intent: Intent?) {
+        super.onRebind(intent)
+        markServiceConnected()
+    }
+
+    private fun markServiceConnected() {
         isConnected = true
         publishStatus("Acessibilidade ativa.")
     }
@@ -179,30 +194,36 @@ class DrawingAccessibilityService : AccessibilityService() {
             ?: "app selecionado"
         showActionPanel(
             "Desenhar em $targetLabel",
-            "Escolha a marcação da lousa. Confira a área antes de iniciar; o app precisa aceitar gestos de toque.",
+            "Escolha como marcar a lousa. Confira a área antes de iniciar; o app precisa aceitar gestos de toque.",
             listOf(
-                "Área pronta como na imagem" to {
+                "Tocar em dois cantos" to {
+                    removePrompt()
+                    showAreaSelection(AreaSelectionMode.TWO_CORNERS)
+                },
+                "Área automática (como na lousa)" to {
                     removePrompt()
                     showPresetAreaSelection()
                 },
-                "Marcar área manualmente" to {
+                "Arrastar para marcar" to {
                     removePrompt()
-                    showAreaSelection()
+                    showAreaSelection(AreaSelectionMode.DRAG)
                 },
                 "Cancelar" to { cancelFlow("Operação cancelada.") }
             )
         )
     }
 
+    @Suppress("DEPRECATION")
     private fun showPresetAreaSelection() {
-        val metrics = resources.displayMetrics
+        val metrics = DisplayMetrics()
+        windowManager.defaultDisplay.getRealMetrics(metrics)
         val bounds = RectF(
-            metrics.widthPixels * 0.17f,
-            metrics.heightPixels * 0.23f,
-            metrics.widthPixels * 0.83f,
-            metrics.heightPixels * 0.70f
+            metrics.widthPixels * 0.133f,
+            metrics.heightPixels * 0.049f,
+            metrics.widthPixels * 0.867f,
+            metrics.heightPixels * 0.827f
         )
-        showAreaConfirmation(bounds)
+        showAreaConfirmation(bounds) { showPresetAreaSelection() }
     }
 
     private fun showActionPanel(
@@ -556,7 +577,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         quickAccessPanel = null
     }
 
-    private fun showAreaConfirmation(bounds: RectF) {
+    private fun showAreaConfirmation(bounds: RectF, onReselect: () -> Unit) {
         removePreviewView()
         previewView = BoardPreviewView(bounds)
         try {
@@ -589,7 +610,7 @@ class DrawingAccessibilityService : AccessibilityService() {
                 "Marcar novamente" to {
                     removePrompt()
                     removePreviewView()
-                    showAreaSelection()
+                    onReselect()
                 },
                 "Cancelar" to { cancelFlow("Operação cancelada.") }
             )
@@ -624,8 +645,8 @@ class DrawingAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun showAreaSelection() {
-        val view = AreaSelectionView()
+    private fun showAreaSelection(mode: AreaSelectionMode) {
+        val view = AreaSelectionView(mode)
         selectionView = view
         try {
             windowManager.addView(view, WindowManager.LayoutParams(
@@ -636,25 +657,35 @@ class DrawingAccessibilityService : AccessibilityService() {
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT
             ))
-            publishStatus("Toque nos dois cantos da área de desenho.")
+            publishStatus(
+                if (mode == AreaSelectionMode.TWO_CORNERS) {
+                    "Toque nos cantos superior esquerdo e inferior direito da área."
+                } else {
+                    "Arraste para contornar a área da lousa."
+                }
+            )
         } catch (error: RuntimeException) {
             selectionView = null
             publishStatus("Não consegui iniciar a seleção da área: ${error.message}")
         }
     }
 
-    private inner class AreaSelectionView : View(this@DrawingAccessibilityService) {
+    private inner class AreaSelectionView(
+        private val mode: AreaSelectionMode
+    ) : View(this@DrawingAccessibilityService) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val clearXfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
         private var dragStart: PointF? = null
         private var dragEnd: PointF? = null
+        private var firstCorner: PointF? = null
+        private var firstMarker: PointF? = null
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), null)
             canvas.drawColor(Color.argb(145, 17, 18, 30))
-            val start = dragStart
-            val end = dragEnd
+            val start = if (mode == AreaSelectionMode.DRAG) dragStart else null
+            val end = if (mode == AreaSelectionMode.DRAG) dragEnd else null
             if (start != null && end != null) {
                 val location = IntArray(2)
                 getLocationOnScreen(location)
@@ -673,12 +704,24 @@ class DrawingAccessibilityService : AccessibilityService() {
                 canvas.drawRect(bounds, paint)
                 paint.style = Paint.Style.FILL
             }
+            firstMarker?.let { point ->
+                paint.color = Color.rgb(107, 92, 231)
+                canvas.drawCircle(point.x, point.y, dp(10).toFloat(), paint)
+            }
             canvas.restore()
             paint.color = Color.WHITE
             paint.textSize = dp(18).toFloat()
             paint.textAlign = Paint.Align.CENTER
             canvas.drawText(
-                "Arraste para contornar a área da lousa",
+                if (mode == AreaSelectionMode.TWO_CORNERS) {
+                    if (firstCorner == null) {
+                        "Toque no canto superior esquerdo da lousa"
+                    } else {
+                        "Agora toque no canto inferior direito"
+                    }
+                } else {
+                    "Arraste para contornar a área da lousa"
+                },
                 width / 2f,
                 dp(80).toFloat(),
                 paint
@@ -686,6 +729,25 @@ class DrawingAccessibilityService : AccessibilityService() {
         }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
+            if (mode == AreaSelectionMode.TWO_CORNERS) {
+                if (event.actionMasked == MotionEvent.ACTION_UP) {
+                    val point = PointF(event.rawX, event.rawY)
+                    val first = firstCorner
+                    if (first == null) {
+                        firstCorner = point
+                        val location = IntArray(2)
+                        getLocationOnScreen(location)
+                        firstMarker = PointF(point.x - location[0], point.y - location[1])
+                        invalidate()
+                    } else {
+                        finishAreaSelection(first, point) {
+                            showAreaSelection(mode)
+                        }
+                    }
+                }
+                return true
+            }
+
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     dragStart = PointF(event.rawX, event.rawY)
@@ -701,7 +763,9 @@ class DrawingAccessibilityService : AccessibilityService() {
                 MotionEvent.ACTION_UP -> {
                     val start = dragStart
                     if (start != null) {
-                        finishAreaSelection(start, PointF(event.rawX, event.rawY))
+                        finishAreaSelection(start, PointF(event.rawX, event.rawY)) {
+                            showAreaSelection(mode)
+                        }
                     }
                 }
                 MotionEvent.ACTION_CANCEL -> {
@@ -714,7 +778,11 @@ class DrawingAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun finishAreaSelection(first: PointF, second: PointF) {
+    private fun finishAreaSelection(
+        first: PointF,
+        second: PointF,
+        onReselect: () -> Unit
+    ) {
         val bounds = RectF(
             minOf(first.x, second.x),
             minOf(first.y, second.y),
@@ -727,7 +795,7 @@ class DrawingAccessibilityService : AccessibilityService() {
             return
         }
         removeSelectionView()
-        showAreaConfirmation(bounds)
+        showAreaConfirmation(bounds, onReselect)
     }
 
     private fun startDrawing(bounds: RectF) {
