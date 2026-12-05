@@ -1,10 +1,16 @@
 R_DEF: Internal format may change without notice
 local
 color brand_purple
+drawable ic_accessibility_notification
 drawable ic_launcher_background
 drawable weelife_icon_foreground
 mipmap ic_launcher
 string accessibility_description
+string accessibility_keep_alive_channel
+string accessibility_keep_alive_channel_description
+string accessibility_keep_alive_reason
+string accessibility_keep_alive_text
+string accessibility_keep_alive_title
 string accessibility_service_name
 string app_name
 style AppTheme
