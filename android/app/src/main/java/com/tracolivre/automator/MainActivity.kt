@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
         private const val UPDATE_ASSET_NAME = "WeeLife Line Art.apk"
         private const val LEGACY_UPDATE_ASSET_NAME = "traco-automatico.apk"
         private const val MAX_UPDATE_SIZE = 100L * 1024L * 1024L
+        private const val ACCESSIBILITY_BIND_GRACE_MS = 5000L
         private const val INK = 0xff292843.toInt()
         private const val MUTED = 0xff77768c.toInt()
         private const val PURPLE = 0xff6858e8.toInt()
@@ -115,6 +116,7 @@ class MainActivity : ComponentActivity() {
     private var imageSearchDialog: Dialog? = null
     private var accessibilityRetryPending = false
     private var detail = 55
+    private val accessibilityStatusCheck = Runnable { updateStatus() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -135,18 +137,19 @@ class MainActivity : ComponentActivity() {
         }
         buildInterface()
         loadTargetApps()
-        updateStatus()
+        scheduleAccessibilityStatusCheck()
         checkForUpdates(automatic = true)
     }
 
     override fun onResume() {
         super.onResume()
         isInForeground = true
-        if (::statusLabel.isInitialized) updateStatus()
+        if (::statusLabel.isInitialized) scheduleAccessibilityStatusCheck()
     }
 
     override fun onPause() {
         isInForeground = false
+        if (::statusLabel.isInitialized) statusLabel.removeCallbacks(accessibilityStatusCheck)
         super.onPause()
     }
 
@@ -848,7 +851,12 @@ class MainActivity : ComponentActivity() {
                     "A Acessibilidade está marcada como ativa, mas o serviço não conectou. Confira a configuração do WeeLife Line Art."
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
-        }, 2000L)
+        }, ACCESSIBILITY_BIND_GRACE_MS)
+    }
+
+    private fun scheduleAccessibilityStatusCheck() {
+        statusLabel.removeCallbacks(accessibilityStatusCheck)
+        statusLabel.postDelayed(accessibilityStatusCheck, ACCESSIBILITY_BIND_GRACE_MS)
     }
 
     private fun queuePlan(
