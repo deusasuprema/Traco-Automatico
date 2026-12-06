@@ -1,5 +1,9 @@
 <resources>
     <string name="app_name">WeeLife Line Art</string>
+    <string name="music_unknown_track">Música selecionada</string>
+    <string name="music_notification_title">WeeLife Party DJ</string>
+    <string name="music_notification_channel">WeeLife Party DJ</string>
+    <string name="music_notification_channel_description">Controles da reprodução de música em segundo plano.</string>
     <string name="accessibility_service_name">WeeLife Line Art</string>
     <string name="accessibility_description">Envia gestos de desenho somente na área marcada manualmente pelo usuário.</string>
     <string name="accessibility_keep_alive_channel">Acessibilidade</string>

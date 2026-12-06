@@ -46,6 +46,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         const val KEY_AWAITING_TARGET = "awaiting_target"
         const val KEY_PLAN_READY = "plan_ready"
         const val KEY_IS_DRAWING = "is_drawing"
+        const val KEY_LINE_ART_ENABLED = "line_art_enabled"
         const val KEY_STATUS = "status"
         private const val KEY_MENU_BUBBLE_X = "menu_bubble_x"
         private const val KEY_MENU_BUBBLE_Y = "menu_bubble_y"
@@ -65,6 +66,17 @@ class DrawingAccessibilityService : AccessibilityService() {
         @Volatile
         var isConnected = false
             private set
+
+        @Volatile
+        private var connectedInstance: DrawingAccessibilityService? = null
+
+        fun deactivateConnectedService() {
+            connectedInstance?.deactivateForUser()
+        }
+
+        private fun isLineArtEnabled(context: Context): Boolean =
+            context.getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                .getBoolean(KEY_LINE_ART_ENABLED, false)
 
         fun isEnabled(context: Context): Boolean {
             val enabledServices = Settings.Secure.getString(
@@ -109,7 +121,13 @@ class DrawingAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         Log.i(TAG, "Serviço de acessibilidade conectado pelo sistema.")
-        markServiceConnected()
+        connectedInstance = this
+        isConnected = true
+        if (isLineArtEnabled(this)) {
+            markServiceConnected()
+        } else {
+            deactivateForUser()
+        }
     }
 
     private fun markServiceConnected() {
@@ -118,6 +136,14 @@ class DrawingAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (!isLineArtEnabled(this)) {
+            if (isDrawing || isPaused || promptView != null || selectionView != null ||
+                previewView != null || quickAccessPanel != null || quickAccessBubble != null
+            ) {
+                deactivateForUser()
+            }
+            return
+        }
         try {
             handleAccessibilityEvent(event)
         } catch (error: RuntimeException) {
@@ -201,6 +227,7 @@ class DrawingAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         Log.w(TAG, "Serviço de acessibilidade encerrado pelo sistema.")
+        if (connectedInstance === this) connectedInstance = null
         isConnected = false
         isDrawing = false
         isPaused = false
@@ -827,6 +854,10 @@ class DrawingAccessibilityService : AccessibilityService() {
     }
 
     private fun startDrawing(bounds: RectF) {
+        if (!isLineArtEnabled(this)) {
+            deactivateForUser()
+            return
+        }
         try {
             val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
             targetPackage = preferences.getString(KEY_TARGET_PACKAGE, targetPackage)
@@ -856,6 +887,10 @@ class DrawingAccessibilityService : AccessibilityService() {
     }
 
     private fun dispatchNextBatch() {
+        if (!isLineArtEnabled(this)) {
+            deactivateForUser()
+            return
+        }
         if (!isDrawing) return
         if (nextStroke >= strokes.size) {
             isDrawing = false
@@ -1022,6 +1057,10 @@ class DrawingAccessibilityService : AccessibilityService() {
     }
 
     private fun continueDrawing() {
+        if (!isLineArtEnabled(this)) {
+            deactivateForUser()
+            return
+        }
         if (!isPaused) return
         isPaused = false
         isDrawing = true
@@ -1037,6 +1076,13 @@ class DrawingAccessibilityService : AccessibilityService() {
         getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
             .putBoolean(KEY_AWAITING_TARGET, false)
             .apply()
+    }
+
+    private fun deactivateForUser() {
+        cancelFlow("WeeLife Line Art desativado.")
+        removeQuickAccessPanel()
+        removeQuickAccessBubble()
+        targetIsForeground = false
     }
 
     private fun stopDrawing(message: String) {

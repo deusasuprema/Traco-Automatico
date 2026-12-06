@@ -2,6 +2,12 @@
 
 O app transforma uma imagem escolhida pelo usuário em traços monocromáticos e os reproduz no app escolhido pelo usuário. As imagens podem ser escolhidas pelo seletor de fotos do Android ou pesquisadas no Google Imagens por um navegador integrado ao app; a imagem escolhida é baixada para o aparelho e tem limite de 15 MB. A busca e o download precisam de internet. O traçado é calculado localmente por detecção de bordas, sem IA. O app não reconhece a tela nem altera ferramentas, cores ou espessuras: o usuário escolhe um app instalado, marca a área manualmente e seleciona nele a ferramenta desejada. O app de destino precisa aceitar gestos de toque.
 
+## WeeLife Party DJ
+
+A aba **WeeLife Party DJ** oferece três fontes: arquivos de áudio do aparelho, busca de rádios online do diretório Radio Browser (somente streams HTTPS) e busca/vídeos do YouTube dentro da tela do app. Arquivos locais e rádios compatíveis podem continuar em segundo plano, com controles na notificação e foco de áudio do Android. A opção **Manter volume normal quando o jogo usar o áudio** evita que o Party DJ reduza ou pause a música ao receber uma perda de foco. O sistema ou o próprio jogo ainda podem interromper a reprodução. Ative as notificações para acessar os controles fora do app. O YouTube usa o player/site oficial incorporado; exige internet e a tela do player aberta, sem promessa de reprodução em segundo plano ou controles na notificação. A disponibilidade e os direitos do conteúdo de rádio dependem de cada emissora.
+
+A reprodução sai pela saída de áudio selecionada pelo sistema (como o alto-falante ou fones). Para o microfone de outro app captar a música, o som precisa chegar fisicamente ao microfone; o Android não permite que este app force outro app a receber sua reprodução interna ou ignore as próprias regras de foco. Se o WeeLife Mic solicitar o foco, o Party DJ pode ser pausado pelo sistema. Essa prioridade não pode ser imposta por um app de terceiros.
+
 ## Atualizar pelo GitHub
 
 O app verifica atualizações no GitHub Release em `deusasuprema/Traco-Automatico`. O workflow `.github/workflows/release-android.yml` publica automaticamente um GitHub Release quando uma tag `v<versionName>` é enviada, anexando `WeeLife Line Art v<versionName>.apk` e registrando o `versionCode` nos metadados do release. O atualizador usa esse código crescente para reconhecer atualizações mesmo quando o formato visual do `versionName` muda.

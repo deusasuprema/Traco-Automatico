@@ -2,8 +2,12 @@ package com.tracolivre.automator
 
 import android.app.AlertDialog
 import android.app.Dialog
+import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -12,7 +16,9 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.os.Build
 import android.provider.Settings
+import android.provider.OpenableColumns
 import android.text.InputType
 import android.util.Log
 import android.view.Gravity
@@ -26,6 +32,7 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebChromeClient
 import android.webkit.WebViewClient
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -37,6 +44,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.Spinner
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -46,6 +54,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.core.content.FileProvider
 import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -56,10 +65,13 @@ import java.io.IOException
 import java.net.URI
 import java.net.URL
 import org.json.JSONObject
+import org.json.JSONArray
 import javax.net.ssl.HttpsURLConnection
 import kotlin.math.max
+import java.net.URLEncoder
 
 private data class TargetApp(val label: String, val packageName: String)
+private data class RadioStation(val name: String, val country: String, val codec: String, val streamUrl: String)
 private data class UpdateRelease(
     val versionName: String,
     val versionCode: Long?,
@@ -79,6 +91,15 @@ class MainActivity : ComponentActivity() {
         private const val UPDATE_API_URL =
             "https://api.github.com/repos/deusasuprema/Traco-Automatico/releases/latest"
         private const val UPDATE_PREFERENCES = "app_updates"
+        private const val MUSIC_PREFERENCES = "party_dj_audio"
+        private const val KEY_AUDIO_URI = "selected_audio_uri"
+        private const val KEY_AUDIO_TITLE = "selected_audio_title"
+        private const val KEY_NOTIFICATION_PERMISSION_REQUESTED = "notification_permission_requested"
+        private const val MUSIC_MODE_LOCAL = "local"
+        private const val MUSIC_MODE_RADIO = "radio"
+        private const val MUSIC_MODE_YOUTUBE = "youtube"
+        private const val RADIO_DIRECTORY_URL =
+            "https://de1.api.radio-browser.info/json/stations/search"
         private const val KEY_LAST_AUTO_PROMPTED_VERSION = "last_auto_prompted_version"
         private const val UPDATE_DOWNLOAD_HOST = "github.com"
         private const val UPDATE_ASSET_NAME = "WeeLife Line Art.apk"
@@ -94,6 +115,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var imagePicker: ActivityResultLauncher<PickVisualMediaRequest>
+    private lateinit var audioPicker: ActivityResultLauncher<Array<String>>
+    private lateinit var notificationPermissionLauncher: ActivityResultLauncher<String>
     private lateinit var previewFrame: FrameLayout
     private lateinit var previewImage: ImageView
     private lateinit var previewPlaceholder: TextView
@@ -109,6 +132,33 @@ class MainActivity : ComponentActivity() {
     private lateinit var internetImageButton: View
     private lateinit var removeImageButton: View
     private lateinit var updateButton: View
+    private lateinit var drawingContent: LinearLayout
+    private lateinit var musicContent: LinearLayout
+    private lateinit var drawingBottomBar: View
+    private lateinit var musicTrackLabel: TextView
+    private lateinit var musicStatusLabel: TextView
+    private lateinit var notificationStatusLabel: TextView
+    private lateinit var musicPlayButton: Button
+    private lateinit var musicControls: LinearLayout
+    private lateinit var localMusicPanel: LinearLayout
+    private lateinit var radioMusicPanel: LinearLayout
+    private lateinit var youtubeMusicPanel: LinearLayout
+    private lateinit var radioSearchInput: EditText
+    private lateinit var radioSearchStatus: TextView
+    private lateinit var radioResults: LinearLayout
+    private lateinit var youtubeSearchInput: EditText
+    private lateinit var youtubeWebView: WebView
+    private lateinit var keepMusicDuringFocusLossSwitch: Switch
+    private lateinit var lineArtSwitch: Switch
+    private lateinit var lineArtStatusLabel: TextView
+    private var selectedAudioUri: Uri? = null
+    private var selectedAudioTitle = ""
+    private var currentMusicUri: Uri? = null
+    private var currentMusicTitle = ""
+    private var currentMusicMode = MUSIC_MODE_LOCAL
+    private var radioSearchThread: Thread? = null
+    private var musicReceiverRegistered = false
+    private var pendingMusicStart = false
     private lateinit var targets: List<TargetApp>
     private var selectedBitmap: Bitmap? = null
     private var imageDownloadThread: Thread? = null
@@ -120,12 +170,44 @@ class MainActivity : ComponentActivity() {
     private var accessibilityRetryPending = false
     private var detail = 55
     private val accessibilityStatusCheck = Runnable { updateStatus() }
+    private val musicStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            renderMusicState(
+                intent.getStringExtra(MusicPlaybackService.EXTRA_STATE)
+                    ?: MusicPlaybackService.STATE_STOPPED,
+                intent.getStringExtra(MusicPlaybackService.EXTRA_TITLE).orEmpty(),
+                intent.getStringExtra(MusicPlaybackService.EXTRA_MESSAGE).orEmpty()
+            )
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         imagePicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) loadImage(uri)
+        }
+        audioPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) selectAudio(uri)
+        }
+        notificationPermissionLauncher = registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE).edit()
+                .putBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, true)
+                .apply()
+            if (!granted) {
+                Toast.makeText(
+                    this,
+                    "Sem notificações, o Android não mostra os controles do player na notificação.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            refreshNotificationStatus()
+            if (pendingMusicStart) {
+                pendingMusicStart = false
+                startCurrentMusic()
+            }
         }
         installPermissionLauncher = registerForActivityResult(
             ActivityResultContracts.StartActivityForResult()
@@ -139,6 +221,14 @@ class MainActivity : ComponentActivity() {
             }
         }
         buildInterface()
+        val savedAudio = getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE)
+        savedAudio.getString(KEY_AUDIO_URI, null)?.let { selectedAudioUri = Uri.parse(it) }
+        selectedAudioTitle = savedAudio.getString(KEY_AUDIO_TITLE, "").orEmpty()
+        if (selectedAudioTitle.isNotBlank()) {
+            musicTrackLabel.text = selectedAudioTitle
+            currentMusicTitle = selectedAudioTitle
+        }
+        currentMusicUri = selectedAudioUri
         loadTargetApps()
         scheduleAccessibilityStatusCheck()
         checkForUpdates(automatic = true)
@@ -151,17 +241,53 @@ class MainActivity : ComponentActivity() {
             synchronizeAccessibilityKeepAlive()
             scheduleAccessibilityStatusCheck()
         }
+        if (::lineArtSwitch.isInitialized) {
+            lineArtSwitch.isChecked = isLineArtEnabled()
+            refreshLineArtStatus()
+        }
+        if (::musicStatusLabel.isInitialized) {
+            if (!musicReceiverRegistered) {
+                ContextCompat.registerReceiver(
+                    this,
+                    musicStateReceiver,
+                    IntentFilter(MusicPlaybackService.ACTION_STATE_CHANGED),
+                    ContextCompat.RECEIVER_NOT_EXPORTED
+                )
+                musicReceiverRegistered = true
+            }
+            renderMusicState(
+                MusicPlaybackService.playbackState,
+                MusicPlaybackService.playbackTitle,
+                "Controle a reprodução pelo WeeLife Party DJ."
+            )
+            if (currentMusicMode == MUSIC_MODE_YOUTUBE) youtubeWebView.onResume()
+            refreshNotificationStatus()
+            if (pendingMusicStart) {
+                pendingMusicStart = false
+                startCurrentMusic()
+            }
+        }
     }
 
     override fun onPause() {
         isInForeground = false
         if (::statusLabel.isInitialized) statusLabel.removeCallbacks(accessibilityStatusCheck)
+        if (::youtubeWebView.isInitialized) youtubeWebView.onPause()
+        if (musicReceiverRegistered) {
+            unregisterReceiver(musicStateReceiver)
+            musicReceiverRegistered = false
+        }
         super.onPause()
     }
 
     override fun onDestroy() {
         imageDownloadThread?.interrupt()
         updateThread?.interrupt()
+        radioSearchThread?.interrupt()
+        if (::youtubeWebView.isInitialized) {
+            youtubeWebView.stopLoading()
+            youtubeWebView.destroy()
+        }
         imageSearchDialog?.dismiss()
         updatePromptDialog?.dismiss()
         selectedBitmap?.recycle()
@@ -188,11 +314,23 @@ class MainActivity : ComponentActivity() {
         root.addView(View(this).apply {
             setBackgroundColor(BORDER)
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+        root.addView(buildNavigation(), LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            dp(48)
+        ))
 
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(16))
         }
+        drawingContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        drawingContent.addView(buildPreviewCard(), spacedParams(bottom = 12))
+        drawingContent.addView(buildSettingsCard())
+        musicContent = buildMusicScreen().apply { visibility = View.GONE }
+        content.addView(drawingContent)
+        content.addView(musicContent)
         val scrollView = ScrollView(this).apply {
             isFillViewport = true
             addView(content)
@@ -202,15 +340,463 @@ class MainActivity : ComponentActivity() {
             0,
             1f
         ))
-        content.addView(buildPreviewCard(), spacedParams(bottom = 12))
-        content.addView(buildSettingsCard())
         root.addView(View(this).apply {
             setBackgroundColor(BORDER)
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
-        root.addView(buildBottomBar(), LinearLayout.LayoutParams(
+        drawingBottomBar = buildBottomBar()
+        root.addView(drawingBottomBar, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         ))
+    }
+
+    private fun buildNavigation(): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBackgroundColor(Color.WHITE)
+        }
+        row.addView(quietButton("Line Art") { showAppSection(showMusic = false) },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        row.addView(quietButton("WeeLife Party DJ") { showAppSection(showMusic = true) },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        return row
+    }
+
+    private fun showAppSection(showMusic: Boolean) {
+        drawingContent.visibility = if (showMusic) View.GONE else View.VISIBLE
+        musicContent.visibility = if (showMusic) View.VISIBLE else View.GONE
+        drawingBottomBar.visibility = if (showMusic) View.GONE else View.VISIBLE
+    }
+
+    private fun buildMusicScreen(): LinearLayout {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        val card = cardColumn()
+        card.addView(makeText("WeeLife Party DJ", 20f, INK, bold = true))
+        card.addView(makeText(
+            "Escolha de onde tocar: arquivos do celular, rádios online ou vídeos do YouTube.",
+            13f,
+            MUTED
+        ), spacedParams(top = 6, bottom = 12))
+
+        val sourceButtons = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        sourceButtons.addView(sourceModeButton("Celular", MUSIC_MODE_LOCAL),
+            LinearLayout.LayoutParams(0, dp(48), 1f))
+        sourceButtons.addView(sourceModeButton("Rádio", MUSIC_MODE_RADIO),
+            LinearLayout.LayoutParams(0, dp(48), 1f))
+        sourceButtons.addView(sourceModeButton("YouTube", MUSIC_MODE_YOUTUBE),
+            LinearLayout.LayoutParams(0, dp(48), 1f))
+        card.addView(sourceButtons)
+
+        localMusicPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        musicTrackLabel = makeText("Nenhuma música selecionada", 16f, INK, bold = true)
+        localMusicPanel.addView(musicTrackLabel, spacedParams(top = 12))
+        localMusicPanel.addView(Button(this).apply {
+            text = "Escolher música do aparelho"
+            isAllCaps = false
+            setOnClickListener { audioPicker.launch(arrayOf("audio/*")) }
+        }, spacedParams(top = 10))
+        card.addView(localMusicPanel)
+
+        radioMusicPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        radioSearchInput = EditText(this).apply {
+            hint = "Buscar estação (ex.: MPB, rock)"
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                    searchRadioStations()
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+        radioMusicPanel.addView(radioSearchInput, spacedParams(top = 10))
+        radioMusicPanel.addView(Button(this).apply {
+            text = "Buscar rádios do Brasil"
+            isAllCaps = false
+            setOnClickListener { searchRadioStations() }
+        }, spacedParams(top = 4))
+        radioSearchStatus = makeText(
+            "Rádios online gratuitas. A disponibilidade depende de cada emissora.",
+            12f,
+            MUTED
+        )
+        radioMusicPanel.addView(radioSearchStatus, spacedParams(top = 8))
+        radioResults = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        radioMusicPanel.addView(radioResults, spacedParams(top = 4))
+        card.addView(radioMusicPanel)
+
+        youtubeMusicPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        youtubeSearchInput = EditText(this).apply {
+            hint = "Buscar vídeos no YouTube"
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                    searchYouTube()
+                    true
+                } else {
+                    false
+                }
+            }
+        }
+        youtubeMusicPanel.addView(youtubeSearchInput, spacedParams(top = 10))
+        youtubeMusicPanel.addView(Button(this).apply {
+            text = "Buscar no YouTube"
+            isAllCaps = false
+            setOnClickListener { searchYouTube() }
+        }, spacedParams(top = 4))
+        youtubeMusicPanel.addView(makeText(
+            "O vídeo toca no player oficial dentro do Party DJ. Mantenha o player visível: reprodução em segundo plano e controles da notificação não são garantidos pelo YouTube.",
+            12f,
+            MUTED
+        ), spacedParams(top = 8))
+        youtubeWebView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): Boolean {
+                    val uri = request?.url ?: return false
+                    val host = uri.host.orEmpty().lowercase()
+                    val isYouTubeHost = host == "youtube.com" ||
+                        host.endsWith(".youtube.com") ||
+                        host == "youtube-nocookie.com" ||
+                        host.endsWith(".youtube-nocookie.com")
+                    return uri.scheme != "https" || !isYouTubeHost
+                }
+            }
+            setBackgroundColor(Color.BLACK)
+        }
+        youtubeMusicPanel.addView(youtubeWebView, spacedParams(height = 360, top = 8))
+        card.addView(youtubeMusicPanel)
+
+        musicControls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        musicPlayButton = Button(this).apply {
+            text = "Tocar"
+            isAllCaps = false
+            setOnClickListener { playCurrentMusic() }
+        }
+        musicControls.addView(musicPlayButton, LinearLayout.LayoutParams(0, dp(52), 1f))
+        musicControls.addView(Button(this).apply {
+            text = "Pausar"
+            isAllCaps = false
+            setOnClickListener { sendMusicCommand(MusicPlaybackService.ACTION_PAUSE) }
+        }, LinearLayout.LayoutParams(0, dp(52), 1f))
+        musicControls.addView(Button(this).apply {
+            text = "Parar"
+            isAllCaps = false
+            setOnClickListener { sendMusicCommand(MusicPlaybackService.ACTION_STOP) }
+        }, LinearLayout.LayoutParams(0, dp(52), 1f))
+        card.addView(musicControls, spacedParams(top = 8))
+
+        keepMusicDuringFocusLossSwitch = Switch(this).apply {
+            text = "Manter volume normal quando o jogo usar o áudio"
+            isChecked = getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE)
+                .getBoolean(MusicPlaybackService.KEY_CONTINUE_ON_TRANSIENT_FOCUS_LOSS, true)
+            setOnCheckedChangeListener { _, enabled ->
+                getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE).edit()
+                    .putBoolean(MusicPlaybackService.KEY_CONTINUE_ON_TRANSIENT_FOCUS_LOSS, enabled)
+                    .apply()
+            }
+        }
+        card.addView(keepMusicDuringFocusLossSwitch, spacedParams(top = 8))
+        card.addView(makeText(
+            "Quando ativada, a música continua sem redução de volume mesmo se outro app pedir foco. Isso pode misturar a música com chamadas e outros sons; o Android ou o próprio jogo ainda podem interromper a reprodução.",
+            12f,
+            MUTED
+        ), spacedParams(top = 2))
+
+        notificationStatusLabel = makeText("", 12f, MUTED)
+        card.addView(notificationStatusLabel, spacedParams(top = 8))
+        card.addView(Button(this).apply {
+            text = "Ativar notificações do player"
+            isAllCaps = false
+            setOnClickListener { requestNotificationAccess() }
+        }, spacedParams(top = 2))
+
+        musicStatusLabel = makeText(
+            "Selecione um arquivo para começar.",
+            13f,
+            MUTED
+        ).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        card.addView(musicStatusLabel, spacedParams(top = 8))
+        card.addView(makeText(
+            "O áudio sai pelo alto-falante. Se o jogo reconhecer sua voz, mas não a música, ele pode estar filtrando sons que não parecem fala; verifique as opções de redução de ruído e sensibilidade do microfone no próprio jogo. O Party DJ não consegue injetar áudio diretamente no microfone de outro app.",
+            12f,
+            MUTED
+        ), spacedParams(top = 12))
+        content.addView(card)
+        showMusicMode(MUSIC_MODE_LOCAL)
+        return content
+    }
+
+    private fun sourceModeButton(title: String, mode: String) = Button(this).apply {
+        text = title
+        isAllCaps = false
+        setOnClickListener { showMusicMode(mode) }
+    }
+
+    private fun showMusicMode(mode: String) {
+        currentMusicMode = mode
+        localMusicPanel.visibility = if (mode == MUSIC_MODE_LOCAL) View.VISIBLE else View.GONE
+        radioMusicPanel.visibility = if (mode == MUSIC_MODE_RADIO) View.VISIBLE else View.GONE
+        youtubeMusicPanel.visibility = if (mode == MUSIC_MODE_YOUTUBE) View.VISIBLE else View.GONE
+        musicControls.visibility = if (mode == MUSIC_MODE_YOUTUBE) View.GONE else View.VISIBLE
+        if (mode == MUSIC_MODE_YOUTUBE) {
+            sendMusicCommand(MusicPlaybackService.ACTION_STOP)
+            youtubeWebView.onResume()
+            musicStatusLabel.text = "YouTube aberto no player incorporado."
+        } else {
+            youtubeWebView.onPause()
+        }
+    }
+
+    private fun searchRadioStations() {
+        val query = radioSearchInput.text.toString().trim()
+        radioSearchThread?.interrupt()
+        radioSearchStatus.text = "Buscando rádios..."
+        radioResults.removeAllViews()
+        radioSearchThread = Thread({
+            val result = try {
+                Result.success(fetchRadioStations(query))
+            } catch (error: Exception) {
+                Result.failure(error)
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result.onSuccess { stations ->
+                    radioSearchStatus.text = if (stations.isEmpty()) {
+                        "Não encontrei estações HTTPS para essa busca. Tente outro nome."
+                    } else {
+                        "${stations.size} estações encontradas. Toque em uma para ouvir."
+                    }
+                    stations.forEach { station ->
+                        val details = listOf(station.country, station.codec)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" · ")
+                        radioResults.addView(Button(this).apply {
+                            text = if (details.isBlank()) station.name else "${station.name}\n$details"
+                            isAllCaps = false
+                            setOnClickListener { playRadioStation(station) }
+                        }, spacedParams(top = 4))
+                    }
+                }.onFailure { error ->
+                    radioSearchStatus.text =
+                        "Não foi possível buscar rádios: ${error.message ?: error.javaClass.simpleName}"
+                }
+            }
+        }, "radio-station-search").apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    private fun fetchRadioStations(query: String): List<RadioStation> {
+        val encodedQuery = URLEncoder.encode(query, "UTF-8")
+        val searchParams = if (encodedQuery.isBlank()) {
+            "countrycode=BR"
+        } else {
+            "countrycode=BR&name=$encodedQuery"
+        }
+        val connection = URL(
+            "$RADIO_DIRECTORY_URL?$searchParams&hidebroken=true&limit=25&order=clickcount&reverse=true"
+        ).openConnection() as HttpsURLConnection
+        connection.connectTimeout = 10_000
+        connection.readTimeout = 15_000
+        connection.setRequestProperty("Accept", "application/json")
+        connection.setRequestProperty("User-Agent", "WeeLifePartyDJ/1.0")
+        try {
+            val responseCode = connection.responseCode
+            require(responseCode in 200..299) {
+                "O catálogo de rádios respondeu com erro HTTP $responseCode."
+            }
+            val stations = JSONArray(connection.inputStream.bufferedReader(Charsets.UTF_8).use {
+                it.readText()
+            })
+            return (0 until stations.length()).mapNotNull { index ->
+                val station = stations.getJSONObject(index)
+                val streamUrl = station.optString("url_resolved")
+                    .ifBlank { station.optString("url") }
+                val streamUri = Uri.parse(streamUrl)
+                val name = station.optString("name").trim()
+                if (name.isBlank() || streamUri.scheme != "https" || streamUri.host.isNullOrBlank()) {
+                    null
+                } else {
+                    RadioStation(
+                        name = name,
+                        country = station.optString("country").trim(),
+                        codec = station.optString("codec").trim(),
+                        streamUrl = streamUrl
+                    )
+                }
+            }
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun playRadioStation(station: RadioStation) {
+        currentMusicUri = Uri.parse(station.streamUrl)
+        currentMusicTitle = station.name
+        musicTrackLabel.text = station.name
+        musicStatusLabel.text = "Conectando à rádio ${station.name}..."
+        playCurrentMusic()
+    }
+
+    private fun searchYouTube() {
+        val query = youtubeSearchInput.text.toString().trim()
+        if (query.isBlank()) {
+            musicStatusLabel.text = "Digite o nome de uma música ou vídeo para buscar."
+            return
+        }
+        val encodedQuery = URLEncoder.encode(query, "UTF-8")
+        youtubeWebView.loadUrl("https://m.youtube.com/results?search_query=$encodedQuery")
+        musicStatusLabel.text = "Resultados do YouTube carregando no player incorporado."
+    }
+
+    private fun selectAudio(uri: Uri) {
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (exception: SecurityException) {
+            android.util.Log.w(TAG, "Could not persist audio file permission", exception)
+            Toast.makeText(this, "Não foi possível acessar este arquivo de áudio.", Toast.LENGTH_LONG).show()
+            return
+        }
+        val title = contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val nameColumn = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (cursor.moveToFirst() && nameColumn >= 0) cursor.getString(nameColumn) else null
+        } ?: "Música selecionada"
+        selectedAudioUri = uri
+        selectedAudioTitle = title
+        currentMusicUri = uri
+        currentMusicTitle = title
+        musicTrackLabel.text = title
+        musicStatusLabel.text = "Música pronta para tocar."
+        getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE).edit()
+            .putString(KEY_AUDIO_URI, uri.toString())
+            .putString(KEY_AUDIO_TITLE, title)
+            .apply()
+    }
+
+    private fun playCurrentMusic() {
+        val uri = currentMusicUri
+        if (uri == null) {
+            musicStatusLabel.text = if (currentMusicMode == MUSIC_MODE_RADIO) {
+                "Busque uma rádio e toque em uma estação."
+            } else {
+                "Escolha uma música antes de tocar."
+            }
+            return
+        }
+        if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+            pendingMusicStart = true
+            requestNotificationAccess()
+            return
+        }
+        startCurrentMusic()
+    }
+
+    private fun requestNotificationAccess() {
+        if (NotificationManagerCompat.from(this).areNotificationsEnabled()) {
+            refreshNotificationStatus()
+            return
+        }
+        val preferences = getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !preferences.getBoolean(KEY_NOTIFICATION_PERMISSION_REQUESTED, false)
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            return
+        }
+        startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        )
+    }
+
+    private fun refreshNotificationStatus() {
+        if (!::notificationStatusLabel.isInitialized) return
+        notificationStatusLabel.text = if (
+            NotificationManagerCompat.from(this).areNotificationsEnabled()
+        ) {
+            "Notificações ativas: o player pode aparecer na central de notificações."
+        } else {
+            "Ative as notificações para ver os controles do player fora do app."
+        }
+    }
+
+    private fun startCurrentMusic() {
+        val uri = currentMusicUri ?: return
+        val intent = Intent(this, MusicPlaybackService::class.java)
+            .setAction(MusicPlaybackService.ACTION_PLAY)
+            .putExtra(MusicPlaybackService.EXTRA_URI, uri)
+            .putExtra(MusicPlaybackService.EXTRA_TITLE, currentMusicTitle)
+        ContextCompat.startForegroundService(this, intent)
+    }
+
+    private fun sendMusicCommand(action: String) {
+        if ((action == MusicPlaybackService.ACTION_PAUSE ||
+                action == MusicPlaybackService.ACTION_STOP) &&
+            MusicPlaybackService.playbackState in setOf(
+                MusicPlaybackService.STATE_STOPPED,
+                MusicPlaybackService.STATE_ERROR
+            )
+        ) {
+            return
+        }
+        ContextCompat.startForegroundService(
+            this,
+            Intent(this, MusicPlaybackService::class.java).setAction(action)
+        )
+    }
+
+    private fun renderMusicState(state: String, title: String, message: String) {
+        if (!::musicStatusLabel.isInitialized) return
+        if (title.isNotBlank()) musicTrackLabel.text = title
+        if (message.isNotBlank()) musicStatusLabel.text = message
+        musicPlayButton.text = if (state == MusicPlaybackService.STATE_PLAYING) "Tocando" else "Tocar"
+        musicPlayButton.isEnabled = state != MusicPlaybackService.STATE_PLAYING &&
+            state != MusicPlaybackService.STATE_LOADING &&
+            (currentMusicUri != null || state == MusicPlaybackService.STATE_PAUSED)
+        musicPlayButton.setOnClickListener {
+            if (state == MusicPlaybackService.STATE_PAUSED &&
+                title == currentMusicTitle
+            ) {
+                sendMusicCommand(MusicPlaybackService.ACTION_RESUME)
+            } else {
+                playCurrentMusic()
+            }
+        }
     }
 
     private fun buildTopBar(): View {
@@ -770,6 +1356,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun prepareDrawing() {
+        if (!isLineArtEnabled()) {
+            statusLabel.text = "Line Art está desativado. Ative a opção nas Configurações para preparar um desenho."
+            return
+        }
         val target = targets.getOrNull(targetSpinner.selectedItemPosition)
         if (target == null) {
             statusLabel.text = "Nenhum app inicializável foi encontrado."
@@ -870,6 +1460,11 @@ class MainActivity : ComponentActivity() {
         imageAspect: Float,
         target: TargetApp
     ) {
+        if (!isLineArtEnabled()) {
+            invalidatePendingPlan("Line Art desativado.")
+            statusLabel.text = "Line Art foi desativado. Ative-o novamente para preparar um desenho."
+            return
+        }
         try {
             require(strokes.isNotEmpty()) { "O desenho não contém traços." }
             DrawingPlanFile.write(this, strokes)
@@ -897,9 +1492,13 @@ class MainActivity : ComponentActivity() {
         return DrawingAccessibilityService.isEnabled(this)
     }
 
+    private fun isLineArtEnabled(): Boolean =
+        getSharedPreferences(DrawingAccessibilityService.PREFERENCES, MODE_PRIVATE)
+            .getBoolean(DrawingAccessibilityService.KEY_LINE_ART_ENABLED, false)
+
     private fun synchronizeAccessibilityKeepAlive() {
         val intent = Intent(this, AccessibilityKeepAliveService::class.java)
-        if (!isAccessibilityServiceEnabled()) {
+        if (!isLineArtEnabled() || !isAccessibilityServiceEnabled()) {
             stopService(intent)
             return
         }
@@ -1230,6 +1829,11 @@ class MainActivity : ComponentActivity() {
 
     private fun updateStatus() {
         if (!::statusLabel.isInitialized) return
+        refreshLineArtStatus()
+        if (!isLineArtEnabled()) {
+            statusLabel.text = "Line Art desativado. Ative a opção nas Configurações quando quiser desenhar."
+            return
+        }
         if (isAccessibilityServiceEnabled() && !DrawingAccessibilityService.isConnected) {
             statusLabel.text =
                 "A Acessibilidade está marcada como ativa, mas o serviço não conectou. Desative e ative “WeeLife Line Art” nas configurações."
@@ -1243,6 +1847,16 @@ class MainActivity : ComponentActivity() {
     private fun buildSettingsCard(): LinearLayout {
         val card = cardColumn()
         card.addView(makeText("Configurações", 18f, INK, bold = true))
+
+        lineArtSwitch = Switch(this).apply {
+            text = "Ativar WeeLife Line Art"
+            isChecked = isLineArtEnabled()
+            setOnCheckedChangeListener { _, enabled -> setLineArtEnabled(enabled) }
+        }
+        card.addView(lineArtSwitch, spacedParams(top = 12))
+        lineArtStatusLabel = makeText("", 12f, MUTED)
+        card.addView(lineArtStatusLabel, spacedParams(top = 2, bottom = 8))
+        refreshLineArtStatus()
 
         card.addView(makeText("App de desenho", 14f, INK, bold = true), spacedParams(top = 14))
         targetSpinner = Spinner(this)
@@ -1273,6 +1887,51 @@ class MainActivity : ComponentActivity() {
         }
         card.addView(detailSlider, spacedParams(top = 2))
         return card
+    }
+
+    private fun setLineArtEnabled(enabled: Boolean) {
+        getSharedPreferences(DrawingAccessibilityService.PREFERENCES, MODE_PRIVATE)
+            .edit()
+            .putBoolean(DrawingAccessibilityService.KEY_LINE_ART_ENABLED, enabled)
+            .apply()
+
+        if (enabled) {
+            refreshLineArtStatus()
+            if (isAccessibilityServiceEnabled()) {
+                synchronizeAccessibilityKeepAlive()
+                statusLabel.text = "Line Art ativado. Escolha um app e toque em Preparar desenho."
+            } else {
+                statusLabel.text = "Ative o WeeLife Line Art nas configurações de Acessibilidade do Android."
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            return
+        }
+
+        getSharedPreferences(DrawingAccessibilityService.PREFERENCES, MODE_PRIVATE)
+            .edit()
+            .putBoolean(DrawingAccessibilityService.KEY_AWAITING_TARGET, false)
+            .putBoolean(DrawingAccessibilityService.KEY_PLAN_READY, false)
+            .putBoolean(DrawingAccessibilityService.KEY_IS_DRAWING, false)
+            .putString(DrawingAccessibilityService.KEY_STATUS, "Line Art desativado.")
+            .apply()
+        DrawingAccessibilityService.deactivateConnectedService()
+        synchronizeAccessibilityKeepAlive()
+        refreshLineArtStatus()
+        statusLabel.text = "Line Art desativado. Ele não vai desenhar enquanto esta opção estiver desligada."
+    }
+
+    private fun refreshLineArtStatus() {
+        if (!::lineArtStatusLabel.isInitialized) return
+        lineArtStatusLabel.text = when {
+            !isLineArtEnabled() ->
+                "Desativado: o Line Art não atuará em segundo plano."
+            !isAccessibilityServiceEnabled() ->
+                "Ativado no app. Permita o WeeLife Line Art nas configurações de Acessibilidade do Android."
+            !DrawingAccessibilityService.isConnected ->
+                "Ativado no app. Aguardando a conexão da Acessibilidade."
+            else ->
+                "Ativado. Escolha um app de desenho e prepare sua imagem quando quiser."
+        }
     }
 
     private inner class TracePreviewView : View(this@MainActivity) {
