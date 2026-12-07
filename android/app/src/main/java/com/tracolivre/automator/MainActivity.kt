@@ -272,7 +272,6 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         isInForeground = false
         if (::statusLabel.isInitialized) statusLabel.removeCallbacks(accessibilityStatusCheck)
-        if (::youtubeWebView.isInitialized) youtubeWebView.onPause()
         if (musicReceiverRegistered) {
             unregisterReceiver(musicStateReceiver)
             musicReceiverRegistered = false
@@ -462,7 +461,7 @@ class MainActivity : ComponentActivity() {
             setOnClickListener { searchYouTube() }
         }, spacedParams(top = 4))
         youtubeMusicPanel.addView(makeText(
-            "O vídeo toca no player oficial dentro do Party DJ. Mantenha o player visível: reprodução em segundo plano e controles da notificação não são garantidos pelo YouTube.",
+            "O vídeo toca no player oficial dentro do Party DJ. A reprodução em segundo plano pode depender do YouTube, da conta e do dispositivo; controles na notificação não são garantidos.",
             12f,
             MUTED
         ), spacedParams(top = 8))
@@ -470,8 +469,20 @@ class MainActivity : ComponentActivity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = true
+            settings.textZoom = 120
             settings.allowFileAccess = false
             settings.allowContentAccess = false
+            setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN,
+                    android.view.MotionEvent.ACTION_MOVE ->
+                        view.parent?.requestDisallowInterceptTouchEvent(true)
+                    android.view.MotionEvent.ACTION_UP,
+                    android.view.MotionEvent.ACTION_CANCEL ->
+                        view.parent?.requestDisallowInterceptTouchEvent(false)
+                }
+                false
+            }
             webChromeClient = WebChromeClient()
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
@@ -489,7 +500,7 @@ class MainActivity : ComponentActivity() {
             }
             setBackgroundColor(Color.BLACK)
         }
-        youtubeMusicPanel.addView(youtubeWebView, spacedParams(height = 360, top = 8))
+        youtubeMusicPanel.addView(youtubeWebView, spacedParams(height = 480, top = 8))
         card.addView(youtubeMusicPanel)
 
         musicControls = LinearLayout(this).apply {
