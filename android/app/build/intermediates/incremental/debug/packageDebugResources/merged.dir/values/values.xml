@@ -9,6 +9,10 @@
     <string name="accessibility_keep_alive_title">Acessibilidade ativa</string>
     <string name="accessibility_service_name">WeeLife Line Art</string>
     <string name="app_name">WeeLife Line Art</string>
+    <string name="music_notification_channel">WeeLife Party DJ</string>
+    <string name="music_notification_channel_description">Controles da reprodução de música em segundo plano.</string>
+    <string name="music_notification_title">WeeLife Party DJ</string>
+    <string name="music_unknown_track">Música selecionada</string>
     <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:colorAccent">#6B5CE7</item>

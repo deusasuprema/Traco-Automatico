@@ -13,6 +13,10 @@ string accessibility_keep_alive_text
 string accessibility_keep_alive_title
 string accessibility_service_name
 string app_name
+string music_notification_channel
+string music_notification_channel_description
+string music_notification_title
+string music_unknown_track
 style AppTheme
 xml drawing_accessibility_service
 xml update_file_paths

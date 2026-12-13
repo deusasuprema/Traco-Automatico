@@ -174,7 +174,11 @@ int string call_notification_hang_up_action 0x7f09000c
 int string call_notification_incoming_text 0x7f09000d
 int string call_notification_ongoing_text 0x7f09000e
 int string call_notification_screening_text 0x7f09000f
-int string status_bar_notification_info_overflow 0x7f090010
+int string music_notification_channel 0x7f090010
+int string music_notification_channel_description 0x7f090011
+int string music_notification_title 0x7f090012
+int string music_unknown_track 0x7f090013
+int string status_bar_notification_info_overflow 0x7f090014
 int style AppTheme 0x7f0a0000
 int style TextAppearance_Compat_Notification 0x7f0a0001
 int style TextAppearance_Compat_Notification_Info 0x7f0a0002

@@ -57,6 +57,7 @@ class MusicPlaybackService : Service() {
             intent.getParcelableExtra(EXTRA_URI)
         }
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
+        val loopMode = intent.getStringExtra(EXTRA_LOOP_MODE).orEmpty()
         if (uri == null) {
             publishState(STATE_ERROR, "Selecione um arquivo de áudio válido.")
             stopSelf()
@@ -96,8 +97,15 @@ class MusicPlaybackService : Service() {
                     updateNotification(STATE_PLAYING)
                 }
                 setOnCompletionListener {
-                    publishState(STATE_STOPPED, "A música terminou.")
-                    stopPlayback()
+                    isLooping = loopMode == LOOP_ONE
+                    if (loopMode == LOOP_ONE) {
+                        start()
+                        publishState(STATE_PLAYING, "Repetindo a música atual.")
+                        updateNotification(STATE_PLAYING)
+                    } else {
+                        publishCompletedState("A música terminou.", loopMode)
+                        stopPlayback()
+                    }
                 }
                 setOnErrorListener { _, _, _ ->
                     releasePlayer()
@@ -251,6 +259,20 @@ class MusicPlaybackService : Service() {
         getSharedPreferences(PREFERENCES, MODE_PRIVATE)
             .getBoolean(KEY_CONTINUE_ON_TRANSIENT_FOCUS_LOSS, true)
 
+    private fun publishCompletedState(message: String, loopMode: String) {
+        playbackState = STATE_STOPPED
+        playbackTitle = currentTitle
+        sendBroadcast(
+            Intent(ACTION_STATE_CHANGED)
+                .setPackage(packageName)
+                .putExtra(EXTRA_STATE, STATE_STOPPED)
+                .putExtra(EXTRA_TITLE, currentTitle)
+                .putExtra(EXTRA_MESSAGE, message)
+                .putExtra(EXTRA_COMPLETED, true)
+                .putExtra(EXTRA_LOOP_MODE, loopMode)
+        )
+    }
+
     private fun publishState(state: String, message: String) {
         playbackState = state
         playbackTitle = currentTitle
@@ -336,6 +358,11 @@ class MusicPlaybackService : Service() {
         const val EXTRA_TITLE = "audio_title"
         const val EXTRA_STATE = "playback_state"
         const val EXTRA_MESSAGE = "playback_message"
+        const val EXTRA_LOOP_MODE = "loop_mode"
+        const val EXTRA_COMPLETED = "playback_completed"
+        const val LOOP_NORMAL = "NORMAL"
+        const val LOOP_ONE = "ONE"
+        const val LOOP_ALL = "ALL"
         const val KEY_CONTINUE_ON_TRANSIENT_FOCUS_LOSS = "continue_on_transient_focus_loss"
         const val STATE_LOADING = "loading"
         const val STATE_PLAYING = "playing"

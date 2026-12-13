@@ -72,6 +72,12 @@ import java.net.URLEncoder
 
 private data class TargetApp(val label: String, val packageName: String)
 private data class RadioStation(val name: String, val country: String, val codec: String, val streamUrl: String)
+private data class LocalMusicTrack(val uri: Uri, val title: String)
+private enum class MusicLoopMode(val label: String) {
+    NORMAL("Normal"),
+    ONE("Loop 1"),
+    ALL("Loop All")
+}
 private data class UpdateRelease(
     val versionName: String,
     val versionCode: Long?,
@@ -140,7 +146,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var notificationStatusLabel: TextView
     private lateinit var musicPlayButton: Button
     private lateinit var musicControls: LinearLayout
+    private lateinit var musicLoopButton: Button
     private lateinit var localMusicPanel: LinearLayout
+    private lateinit var localMusicList: LinearLayout
     private lateinit var radioMusicPanel: LinearLayout
     private lateinit var youtubeMusicPanel: LinearLayout
     private lateinit var radioSearchInput: EditText
@@ -156,6 +164,9 @@ class MainActivity : ComponentActivity() {
     private var currentMusicUri: Uri? = null
     private var currentMusicTitle = ""
     private var currentMusicMode = MUSIC_MODE_LOCAL
+    private val localMusicPlaylist = mutableListOf<LocalMusicTrack>()
+    private var currentLocalTrackIndex = -1
+    private var musicLoopMode = MusicLoopMode.NORMAL
     private var radioSearchThread: Thread? = null
     private var musicReceiverRegistered = false
     private var pendingMusicStart = false
@@ -172,12 +183,20 @@ class MainActivity : ComponentActivity() {
     private val accessibilityStatusCheck = Runnable { updateStatus() }
     private val musicStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            val state = intent.getStringExtra(MusicPlaybackService.EXTRA_STATE)
+                ?: MusicPlaybackService.STATE_STOPPED
+            val completed = intent.getBooleanExtra(MusicPlaybackService.EXTRA_COMPLETED, false)
+            val loopMode = intent.getStringExtra(MusicPlaybackService.EXTRA_LOOP_MODE)
             renderMusicState(
-                intent.getStringExtra(MusicPlaybackService.EXTRA_STATE)
-                    ?: MusicPlaybackService.STATE_STOPPED,
+                state,
                 intent.getStringExtra(MusicPlaybackService.EXTRA_TITLE).orEmpty(),
                 intent.getStringExtra(MusicPlaybackService.EXTRA_MESSAGE).orEmpty()
             )
+            if (completed && loopMode == MusicPlaybackService.LOOP_ALL &&
+                currentMusicMode == MUSIC_MODE_LOCAL
+            ) {
+                playAdjacentLocalTrack(1)
+            }
         }
     }
 
@@ -187,8 +206,8 @@ class MainActivity : ComponentActivity() {
         imagePicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
             if (uri != null) loadImage(uri)
         }
-        audioPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) selectAudio(uri)
+        audioPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNotEmpty()) selectAudioPlaylist(uris)
         }
         notificationPermissionLauncher = registerForActivityResult(
             ActivityResultContracts.RequestPermission()
@@ -393,13 +412,17 @@ class MainActivity : ComponentActivity() {
         localMusicPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
+        localMusicList = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
         musicTrackLabel = makeText("Nenhuma música selecionada", 16f, INK, bold = true)
         localMusicPanel.addView(musicTrackLabel, spacedParams(top = 12))
         localMusicPanel.addView(Button(this).apply {
-            text = "Escolher música do aparelho"
+            text = "Escolher músicas do aparelho"
             isAllCaps = false
             setOnClickListener { audioPicker.launch(arrayOf("audio/*")) }
         }, spacedParams(top = 10))
+        localMusicPanel.addView(localMusicList, spacedParams(top = 8))
         card.addView(localMusicPanel)
 
         radioMusicPanel = LinearLayout(this).apply {
@@ -512,7 +535,23 @@ class MainActivity : ComponentActivity() {
             isAllCaps = false
             setOnClickListener { playCurrentMusic() }
         }
+        musicControls.addView(Button(this).apply {
+            text = "Anterior"
+            isAllCaps = false
+            setOnClickListener { playAdjacentLocalTrack(-1) }
+        }, LinearLayout.LayoutParams(0, dp(52), 1f))
         musicControls.addView(musicPlayButton, LinearLayout.LayoutParams(0, dp(52), 1f))
+        musicControls.addView(Button(this).apply {
+            text = "Próxima"
+            isAllCaps = false
+            setOnClickListener { playAdjacentLocalTrack(1) }
+        }, LinearLayout.LayoutParams(0, dp(52), 1f))
+        musicLoopButton = Button(this).apply {
+            text = "Loop: Normal"
+            isAllCaps = false
+            setOnClickListener { cycleMusicLoopMode() }
+        }
+        musicControls.addView(musicLoopButton, LinearLayout.LayoutParams(0, dp(52), 1f))
         musicControls.addView(Button(this).apply {
             text = "Pausar"
             isAllCaps = false
@@ -692,6 +731,73 @@ class MainActivity : ComponentActivity() {
         musicStatusLabel.text = "Resultados do YouTube carregando no player incorporado."
     }
 
+    private fun selectAudioPlaylist(uris: List<Uri>) {
+        localMusicPlaylist.clear()
+        uris.forEachIndexed { index, uri ->
+            val title = contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                val nameColumn = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (cursor.moveToFirst() && nameColumn >= 0) cursor.getString(nameColumn) else null
+            }?.takeIf { it.isNotBlank() } ?: "Música ${index + 1}"
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+                // A URI ainda pode ser válida para esta sessão.
+            }
+            localMusicPlaylist += LocalMusicTrack(uri, title)
+        }
+        if (localMusicPlaylist.isEmpty()) return
+        currentLocalTrackIndex = 0
+        renderLocalMusicPlaylist()
+        selectLocalTrack(0, start = false)
+        musicStatusLabel.text = "${localMusicPlaylist.size} músicas adicionadas à playlist."
+    }
+
+    private fun renderLocalMusicPlaylist() {
+        if (!::localMusicList.isInitialized) return
+        localMusicList.removeAllViews()
+        localMusicPlaylist.forEachIndexed { index, track ->
+            localMusicList.addView(Button(this).apply {
+                text = if (index == currentLocalTrackIndex) "▶ ${track.title}" else track.title
+                isAllCaps = false
+                setOnClickListener { selectLocalTrack(index, start = true) }
+            }, spacedParams(top = 3))
+        }
+    }
+
+    private fun selectLocalTrack(index: Int, start: Boolean) {
+        if (index !in localMusicPlaylist.indices) return
+        currentLocalTrackIndex = index
+        val track = localMusicPlaylist[index]
+        currentMusicUri = track.uri
+        currentMusicTitle = track.title
+        musicTrackLabel.text = track.title
+        musicStatusLabel.text = if (start) "Preparando ${track.title}..." else "Música pronta para tocar."
+        renderLocalMusicPlaylist()
+        if (start) playCurrentMusic()
+    }
+
+    private fun playAdjacentLocalTrack(offset: Int) {
+        if (localMusicPlaylist.isEmpty()) return
+        val newIndex = if (musicLoopMode == MusicLoopMode.ALL) {
+            (currentLocalTrackIndex + offset).mod(localMusicPlaylist.size)
+        } else {
+            (currentLocalTrackIndex + offset).coerceIn(0, localMusicPlaylist.size - 1)
+        }
+        selectLocalTrack(newIndex, start = true)
+    }
+
+    private fun cycleMusicLoopMode() {
+        musicLoopMode = when (musicLoopMode) {
+            MusicLoopMode.NORMAL -> MusicLoopMode.ONE
+            MusicLoopMode.ONE -> MusicLoopMode.ALL
+            MusicLoopMode.ALL -> MusicLoopMode.NORMAL
+        }
+        musicLoopButton.text = "Loop: ${musicLoopMode.label}"
+    }
+
     private fun selectAudio(uri: Uri) {
         try {
             contentResolver.takePersistableUriPermission(
@@ -772,6 +878,11 @@ class MainActivity : ComponentActivity() {
             .setAction(MusicPlaybackService.ACTION_PLAY)
             .putExtra(MusicPlaybackService.EXTRA_URI, uri)
             .putExtra(MusicPlaybackService.EXTRA_TITLE, currentMusicTitle)
+            .putExtra(MusicPlaybackService.EXTRA_LOOP_MODE, when (musicLoopMode) {
+                MusicLoopMode.NORMAL -> MusicPlaybackService.LOOP_NORMAL
+                MusicLoopMode.ONE -> MusicPlaybackService.LOOP_ONE
+                MusicLoopMode.ALL -> MusicPlaybackService.LOOP_ALL
+            })
         ContextCompat.startForegroundService(this, intent)
     }
 

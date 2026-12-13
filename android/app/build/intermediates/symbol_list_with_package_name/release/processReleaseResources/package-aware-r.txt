@@ -175,6 +175,10 @@ string call_notification_hang_up_action
 string call_notification_incoming_text
 string call_notification_ongoing_text
 string call_notification_screening_text
+string music_notification_channel
+string music_notification_channel_description
+string music_notification_title
+string music_unknown_track
 string status_bar_notification_info_overflow
 style AppTheme
 style TextAppearance_Compat_Notification
