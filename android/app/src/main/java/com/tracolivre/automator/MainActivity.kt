@@ -19,6 +19,8 @@ import android.os.Bundle
 import android.os.Build
 import android.provider.Settings
 import android.provider.OpenableColumns
+import android.provider.MediaStore
+import android.content.ContentUris
 import android.text.InputType
 import android.util.Log
 import android.view.Gravity
@@ -104,6 +106,7 @@ class MainActivity : ComponentActivity() {
         private const val MUSIC_MODE_LOCAL = "local"
         private const val MUSIC_MODE_RADIO = "radio"
         private const val MUSIC_MODE_YOUTUBE = "youtube"
+        private const val MUSIC_MODE_SPOTIFY = "spotify"
         private const val RADIO_DIRECTORY_URL =
             "https://de1.api.radio-browser.info/json/stations/search"
         private const val KEY_LAST_AUTO_PROMPTED_VERSION = "last_auto_prompted_version"
@@ -123,6 +126,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var imagePicker: ActivityResultLauncher<PickVisualMediaRequest>
     private lateinit var audioPicker: ActivityResultLauncher<Array<String>>
     private lateinit var notificationPermissionLauncher: ActivityResultLauncher<String>
+    private lateinit var audioPermissionLauncher: ActivityResultLauncher<String>
     private lateinit var previewFrame: FrameLayout
     private lateinit var previewImage: ImageView
     private lateinit var previewPlaceholder: TextView
@@ -151,11 +155,13 @@ class MainActivity : ComponentActivity() {
     private lateinit var localMusicList: LinearLayout
     private lateinit var radioMusicPanel: LinearLayout
     private lateinit var youtubeMusicPanel: LinearLayout
+    private lateinit var spotifyMusicPanel: LinearLayout
     private lateinit var radioSearchInput: EditText
     private lateinit var radioSearchStatus: TextView
     private lateinit var radioResults: LinearLayout
     private lateinit var youtubeSearchInput: EditText
     private lateinit var youtubeWebView: WebView
+    private lateinit var spotifyWebView: WebView
     private lateinit var keepMusicDuringFocusLossSwitch: Switch
     private lateinit var lineArtSwitch: Switch
     private lateinit var lineArtStatusLabel: TextView
@@ -208,6 +214,15 @@ class MainActivity : ComponentActivity() {
         }
         audioPicker = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
             if (uris.isNotEmpty()) selectAudioPlaylist(uris)
+        }
+        audioPermissionLauncher = registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            if (granted) {
+                loadLocalMusicPlaylist(autoStart = localMusicPlaylist.isEmpty())
+            } else {
+                musicStatusLabel.text = "Permita acesso às músicas para listar o áudio do aparelho."
+            }
         }
         notificationPermissionLauncher = registerForActivityResult(
             ActivityResultContracts.RequestPermission()
@@ -265,6 +280,9 @@ class MainActivity : ComponentActivity() {
             refreshLineArtStatus()
         }
         if (::musicStatusLabel.isInitialized) {
+            if (currentMusicMode == MUSIC_MODE_LOCAL) {
+                ensureLocalMusicPermission()
+            }
             if (!musicReceiverRegistered) {
                 ContextCompat.registerReceiver(
                     this,
@@ -280,6 +298,7 @@ class MainActivity : ComponentActivity() {
                 "Controle a reprodução pelo WeeLife Party DJ."
             )
             if (currentMusicMode == MUSIC_MODE_YOUTUBE) youtubeWebView.onResume()
+            if (currentMusicMode == MUSIC_MODE_SPOTIFY) spotifyWebView.onResume()
             refreshNotificationStatus()
             if (pendingMusicStart) {
                 pendingMusicStart = false
@@ -290,6 +309,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         isInForeground = false
+        if (::youtubeWebView.isInitialized) youtubeWebView.onPause()
+        if (::spotifyWebView.isInitialized) spotifyWebView.onPause()
+        if (::youtubeWebView.isInitialized) youtubeWebView.onPause()
         if (::statusLabel.isInitialized) statusLabel.removeCallbacks(accessibilityStatusCheck)
         if (musicReceiverRegistered) {
             unregisterReceiver(musicStateReceiver)
@@ -305,6 +327,10 @@ class MainActivity : ComponentActivity() {
         if (::youtubeWebView.isInitialized) {
             youtubeWebView.stopLoading()
             youtubeWebView.destroy()
+        }
+        if (::spotifyWebView.isInitialized) {
+            spotifyWebView.stopLoading()
+            spotifyWebView.destroy()
         }
         imageSearchDialog?.dismiss()
         updatePromptDialog?.dismiss()
@@ -393,7 +419,7 @@ class MainActivity : ComponentActivity() {
         val card = cardColumn()
         card.addView(makeText("WeeLife Party DJ", 20f, INK, bold = true))
         card.addView(makeText(
-            "Escolha de onde tocar: arquivos do celular, rádios online ou vídeos do YouTube.",
+            "Escolha de onde tocar: arquivos do celular, rádios online, YouTube ou Spotify.",
             13f,
             MUTED
         ), spacedParams(top = 6, bottom = 12))
@@ -407,6 +433,8 @@ class MainActivity : ComponentActivity() {
             LinearLayout.LayoutParams(0, dp(48), 1f))
         sourceButtons.addView(sourceModeButton("YouTube", MUSIC_MODE_YOUTUBE),
             LinearLayout.LayoutParams(0, dp(48), 1f))
+        sourceButtons.addView(sourceModeButton("Spotify", MUSIC_MODE_SPOTIFY),
+            LinearLayout.LayoutParams(0, dp(48), 1f))
         card.addView(sourceButtons)
 
         localMusicPanel = LinearLayout(this).apply {
@@ -418,7 +446,7 @@ class MainActivity : ComponentActivity() {
         musicTrackLabel = makeText("Nenhuma música selecionada", 16f, INK, bold = true)
         localMusicPanel.addView(musicTrackLabel, spacedParams(top = 12))
         localMusicPanel.addView(Button(this).apply {
-            text = "Escolher músicas do aparelho"
+            text = "Atualizar/Escolher músicas"
             isAllCaps = false
             setOnClickListener { audioPicker.launch(arrayOf("audio/*")) }
         }, spacedParams(top = 10))
@@ -526,6 +554,72 @@ class MainActivity : ComponentActivity() {
         youtubeMusicPanel.addView(youtubeWebView, spacedParams(height = 480, top = 8))
         card.addView(youtubeMusicPanel)
 
+        spotifyMusicPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+        }
+        val spotifySearchInput = EditText(this).apply {
+            hint = "Buscar música ou artista no Spotify"
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+        }
+        spotifyMusicPanel.addView(spotifySearchInput, spacedParams(top = 10))
+        spotifyMusicPanel.addView(makeText(
+            "Use sua conta Spotify no player oficial. Login, Premium e reprodução em segundo plano dependem da Spotify.",
+            12f,
+            MUTED
+        ), spacedParams(top = 8))
+        spotifyWebView = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = true
+            settings.textZoom = 120
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+            setOnTouchListener { view, event ->
+                when (event.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN,
+                    android.view.MotionEvent.ACTION_MOVE ->
+                        view.parent?.requestDisallowInterceptTouchEvent(true)
+                    android.view.MotionEvent.ACTION_UP,
+                    android.view.MotionEvent.ACTION_CANCEL ->
+                        view.parent?.requestDisallowInterceptTouchEvent(false)
+                }
+                false
+            }
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                ): Boolean {
+                    val uri = request?.url ?: return false
+                    val host = uri.host.orEmpty().lowercase()
+                    val isSpotifyHost = host == "spotify.com" ||
+                        host.endsWith(".spotify.com")
+                    return uri.scheme != "https" || !isSpotifyHost
+                }
+            }
+            setBackgroundColor(Color.BLACK)
+            loadUrl("https://open.spotify.com/")
+        }
+        spotifyMusicPanel.addView(Button(this).apply {
+            text = "Buscar no Spotify"
+            isAllCaps = false
+            setOnClickListener {
+                val query = spotifySearchInput.text.toString().trim()
+                if (query.isBlank()) {
+                    musicStatusLabel.text = "Digite o nome de uma música ou artista."
+                } else {
+                    val encodedQuery = URLEncoder.encode(query, "UTF-8")
+                    spotifyWebView.loadUrl("https://open.spotify.com/search/$encodedQuery")
+                    musicStatusLabel.text = "Resultados do Spotify carregando no player oficial."
+                }
+            }
+        }, spacedParams(top = 4))
+        spotifyMusicPanel.addView(spotifyWebView, spacedParams(height = 480, top = 8))
+        card.addView(spotifyMusicPanel)
+
         musicControls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -565,7 +659,7 @@ class MainActivity : ComponentActivity() {
         card.addView(musicControls, spacedParams(top = 8))
 
         keepMusicDuringFocusLossSwitch = Switch(this).apply {
-            text = "Manter volume normal quando o jogo usar o áudio"
+            text = "Manter música ativa quando o jogo usar o áudio"
             isChecked = getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE)
                 .getBoolean(MusicPlaybackService.KEY_CONTINUE_ON_TRANSIENT_FOCUS_LOSS, true)
             setOnCheckedChangeListener { _, enabled ->
@@ -618,13 +712,24 @@ class MainActivity : ComponentActivity() {
         localMusicPanel.visibility = if (mode == MUSIC_MODE_LOCAL) View.VISIBLE else View.GONE
         radioMusicPanel.visibility = if (mode == MUSIC_MODE_RADIO) View.VISIBLE else View.GONE
         youtubeMusicPanel.visibility = if (mode == MUSIC_MODE_YOUTUBE) View.VISIBLE else View.GONE
-        musicControls.visibility = if (mode == MUSIC_MODE_YOUTUBE) View.GONE else View.VISIBLE
+        spotifyMusicPanel.visibility = if (mode == MUSIC_MODE_SPOTIFY) View.VISIBLE else View.GONE
+        musicControls.visibility = if (mode == MUSIC_MODE_YOUTUBE || mode == MUSIC_MODE_SPOTIFY) View.GONE else View.VISIBLE
+        if (mode == MUSIC_MODE_LOCAL) {
+            ensureLocalMusicPermission()
+        }
         if (mode == MUSIC_MODE_YOUTUBE) {
             sendMusicCommand(MusicPlaybackService.ACTION_STOP)
             youtubeWebView.onResume()
             musicStatusLabel.text = "YouTube aberto no player incorporado."
         } else {
             youtubeWebView.onPause()
+        }
+        if (mode == MUSIC_MODE_SPOTIFY) {
+            sendMusicCommand(MusicPlaybackService.ACTION_STOP)
+            spotifyWebView.onResume()
+            musicStatusLabel.text = "Spotify aberto no player oficial."
+        } else {
+            spotifyWebView.onPause()
         }
     }
 
@@ -729,6 +834,75 @@ class MainActivity : ComponentActivity() {
         val encodedQuery = URLEncoder.encode(query, "UTF-8")
         youtubeWebView.loadUrl("https://m.youtube.com/results?search_query=$encodedQuery")
         musicStatusLabel.text = "Resultados do YouTube carregando no player incorporado."
+    }
+
+    private fun ensureLocalMusicPermission() {
+        if (!::audioPermissionLauncher.isInitialized) return
+        val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        if (ContextCompat.checkSelfPermission(this, permission) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            loadLocalMusicPlaylist(autoStart = localMusicPlaylist.isEmpty())
+        } else {
+            audioPermissionLauncher.launch(permission)
+        }
+    }
+
+    private fun loadLocalMusicPlaylist(autoStart: Boolean = false) {
+        val tracks = mutableListOf<LocalMusicTrack>()
+        val projection = arrayOf(
+            MediaStore.Audio.Media._ID,
+            MediaStore.Audio.Media.TITLE,
+            MediaStore.Audio.Media.DURATION
+        )
+        val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+        val sortOrder = "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
+        contentResolver.query(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            selection,
+            null,
+            sortOrder
+        )?.use { cursor ->
+            val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+            val titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+            val durationColumn = cursor.getColumnIndex(MediaStore.Audio.Media.DURATION)
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idColumn)
+                val title = cursor.getString(titleColumn)
+                    .takeIf { it.isNotBlank() } ?: "Música"
+                val duration = if (durationColumn >= 0) cursor.getLong(durationColumn) else 0L
+                if (duration <= 0L) continue
+                val uri = ContentUris.withAppendedId(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    id
+                )
+                tracks += LocalMusicTrack(uri, title)
+            }
+        }
+
+        localMusicPlaylist.clear()
+        localMusicPlaylist += tracks
+        if (tracks.isEmpty()) {
+            localMusicList.removeAllViews()
+            musicStatusLabel.text = "Nenhuma música encontrada no aparelho."
+            musicTrackLabel.text = "Nenhuma música encontrada"
+            currentMusicUri = null
+            return
+        }
+
+        val previousUri = currentMusicUri
+        val previousIndex = if (previousUri != null) {
+            tracks.indexOfFirst { it.uri == previousUri }
+        } else -1
+        currentLocalTrackIndex = if (previousIndex >= 0) previousIndex else 0
+        renderLocalMusicPlaylist()
+        selectLocalTrack(currentLocalTrackIndex, start = autoStart)
+        musicStatusLabel.text = "${tracks.size} músicas encontradas. Reprodução automática iniciada."
     }
 
     private fun selectAudioPlaylist(uris: List<Uri>) {
@@ -1254,7 +1428,6 @@ class MainActivity : ComponentActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         }
     }
 

@@ -11,202 +11,211 @@
 11    <uses-permission android:name="android.permission.INTERNET" />
 11-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:2:5-67
 11-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:2:22-64
-12    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-12-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:3:5-83
-12-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:3:22-80
-13    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-13-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:4:5-77
-13-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:4:22-74
-14    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-14-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:5:5-92
-14-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:5:22-89
-15    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-15-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:6:5-77
-15-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:6:22-74
-16    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-16-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:7:5-89
-16-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:7:22-86
-17
-18    <queries>
-18-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:8:5-13:15
-19        <intent>
-19-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:9:9-12:18
-20            <action android:name="android.intent.action.MAIN" />
-20-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:13-65
-20-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:21-62
+12    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+12-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:3:5-75
+12-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:3:22-72
+13    <uses-permission
+13-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:4:5-5:38
+14        android:name="android.permission.READ_EXTERNAL_STORAGE"
+14-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:4:22-77
+15        android:maxSdkVersion="32" />
+15-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:5:9-35
+16    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+16-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:6:5-83
+16-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:6:22-80
+17    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+17-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:7:5-77
+17-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:7:22-74
+18    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+18-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:8:5-92
+18-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:8:22-89
+19    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+19-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:9:5-77
+19-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:9:22-74
+20    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+20-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:5-89
+20-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:22-86
 21
-22            <category android:name="android.intent.category.LAUNCHER" />
-22-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:11:13-73
-22-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:11:23-70
-23        </intent>
-24    </queries>
+22    <queries>
+22-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:11:5-16:15
+23        <intent>
+23-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:12:9-15:18
+24            <action android:name="android.intent.action.MAIN" />
+24-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:13:13-65
+24-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:13:21-62
 25
-26    <permission
-26-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:22:5-24:47
-27        android:name="com.tracolivre.automator.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
-27-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:23:9-81
-28        android:protectionLevel="signature" />
-28-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:24:9-44
+26            <category android:name="android.intent.category.LAUNCHER" />
+26-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:14:13-73
+26-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:14:23-70
+27        </intent>
+28    </queries>
 29
-30    <uses-permission android:name="com.tracolivre.automator.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
-30-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:26:5-97
-30-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:26:22-94
-31
-32    <application
-32-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:15:5-68:19
-33        android:allowBackup="false"
-33-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:16:9-36
-34        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
-34-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:28:18-86
-35        android:extractNativeLibs="false"
-36        android:icon="@mipmap/ic_launcher"
-36-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:17:9-43
-37        android:label="@string/app_name"
-37-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:18:9-41
-38        android:roundIcon="@mipmap/ic_launcher"
-38-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:19:9-48
-39        android:supportsRtl="true"
-39-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:20:9-35
-40        android:theme="@style/AppTheme" >
-40-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:21:9-40
-41        <activity
-41-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:22:9-29:20
-42            android:name="com.tracolivre.automator.MainActivity"
-42-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:23:13-41
-43            android:exported="true" >
-43-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:24:13-36
-44            <intent-filter>
-44-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:25:13-28:29
-45                <action android:name="android.intent.action.MAIN" />
-45-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:13-65
-45-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:21-62
-46
-47                <category android:name="android.intent.category.LAUNCHER" />
-47-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:11:13-73
-47-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:11:23-70
-48            </intent-filter>
-49        </activity>
+30    <permission
+30-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:22:5-24:47
+31        android:name="com.tracolivre.automator.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+31-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:23:9-81
+32        android:protectionLevel="signature" />
+32-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:24:9-44
+33
+34    <uses-permission android:name="com.tracolivre.automator.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+34-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:26:5-97
+34-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:26:22-94
+35
+36    <application
+36-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:18:5-71:19
+37        android:allowBackup="false"
+37-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:19:9-36
+38        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+38-->[androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:28:18-86
+39        android:extractNativeLibs="false"
+40        android:icon="@mipmap/ic_launcher"
+40-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:20:9-43
+41        android:label="@string/app_name"
+41-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:21:9-41
+42        android:roundIcon="@mipmap/ic_launcher"
+42-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:22:9-48
+43        android:supportsRtl="true"
+43-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:23:9-35
+44        android:theme="@style/AppTheme" >
+44-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:24:9-40
+45        <activity
+45-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:25:9-32:20
+46            android:name="com.tracolivre.automator.MainActivity"
+46-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:26:13-41
+47            android:exported="true" >
+47-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:27:13-36
+48            <intent-filter>
+48-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:28:13-31:29
+49                <action android:name="android.intent.action.MAIN" />
+49-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:13:13-65
+49-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:13:21-62
 50
-51        <provider
-52            android:name="androidx.core.content.FileProvider"
-52-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:32:13-62
-53            android:authorities="com.tracolivre.automator.updates"
-53-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:33:13-59
-54            android:exported="false"
-54-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:34:13-37
-55            android:grantUriPermissions="true" >
-55-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:35:13-47
-56            <meta-data
-56-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:36:13-38:61
-57                android:name="android.support.FILE_PROVIDER_PATHS"
-57-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:37:17-67
-58                android:resource="@xml/update_file_paths" />
-58-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:38:17-58
-59        </provider>
-60
-61        <service
-61-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:41:9-53:19
-62            android:name="com.tracolivre.automator.DrawingAccessibilityService"
-62-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:42:13-56
-63            android:description="@string/accessibility_description"
-63-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:43:13-68
-64            android:exported="true"
-64-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:44:13-36
-65            android:label="@string/accessibility_service_name"
-65-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:45:13-63
-66            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
-66-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:46:13-79
-67            <intent-filter>
-67-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:47:13-49:29
-68                <action android:name="android.accessibilityservice.AccessibilityService" />
-68-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:48:17-92
-68-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:48:25-89
-69            </intent-filter>
-70
-71            <meta-data
-71-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:50:13-52:73
-72                android:name="android.accessibilityservice"
-72-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:51:17-60
-73                android:resource="@xml/drawing_accessibility_service" />
-73-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:52:17-70
-74        </service>
-75        <service
-75-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:55:9-62:19
-76            android:name="com.tracolivre.automator.AccessibilityKeepAliveService"
-76-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:56:13-58
-77            android:exported="false"
-77-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:57:13-37
-78            android:foregroundServiceType="specialUse" >
-78-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:58:13-55
-79            <property
-79-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:59:13-61:75
-80                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-80-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:60:17-76
-81                android:value="@string/accessibility_keep_alive_reason" />
-81-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:61:17-72
-82        </service>
-83        <service
-83-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:64:9-67:61
-84            android:name="com.tracolivre.automator.MusicPlaybackService"
-84-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:65:13-49
-85            android:exported="false"
-85-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:66:13-37
-86            android:foregroundServiceType="mediaPlayback" />
-86-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:67:13-58
-87
-88        <provider
-88-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:24:9-32:20
-89            android:name="androidx.startup.InitializationProvider"
-89-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:25:13-67
-90            android:authorities="com.tracolivre.automator.androidx-startup"
-90-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:26:13-68
-91            android:exported="false" >
-91-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:27:13-37
-92            <meta-data
-92-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:29:13-31:52
-93                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
-93-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:30:17-85
-94                android:value="androidx.startup" />
-94-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:31:17-49
-95        </provider>
-96
-97        <receiver
-97-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:34:9-52:20
-98            android:name="androidx.profileinstaller.ProfileInstallReceiver"
-98-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:35:13-76
-99            android:directBootAware="false"
-99-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:36:13-44
-100            android:enabled="true"
-100-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:37:13-35
-101            android:exported="true"
-101-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:38:13-36
-102            android:permission="android.permission.DUMP" >
-102-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:39:13-57
-103            <intent-filter>
-103-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:40:13-42:29
-104                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
-104-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:17-91
-104-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:25-88
-105            </intent-filter>
-106            <intent-filter>
-106-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:43:13-45:29
-107                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
-107-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:17-85
-107-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:25-82
-108            </intent-filter>
-109            <intent-filter>
-109-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:46:13-48:29
-110                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
-110-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:17-88
-110-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:25-85
-111            </intent-filter>
-112            <intent-filter>
-112-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:49:13-51:29
-113                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
-113-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:17-95
-113-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:25-92
-114            </intent-filter>
-115        </receiver>
-116    </application>
-117
-118</manifest>
+51                <category android:name="android.intent.category.LAUNCHER" />
+51-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:14:13-73
+51-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:14:23-70
+52            </intent-filter>
+53        </activity>
+54
+55        <provider
+56            android:name="androidx.core.content.FileProvider"
+56-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:35:13-62
+57            android:authorities="com.tracolivre.automator.updates"
+57-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:36:13-59
+58            android:exported="false"
+58-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:37:13-37
+59            android:grantUriPermissions="true" >
+59-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:38:13-47
+60            <meta-data
+60-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:39:13-41:61
+61                android:name="android.support.FILE_PROVIDER_PATHS"
+61-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:40:17-67
+62                android:resource="@xml/update_file_paths" />
+62-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:41:17-58
+63        </provider>
+64
+65        <service
+65-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:44:9-56:19
+66            android:name="com.tracolivre.automator.DrawingAccessibilityService"
+66-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:45:13-56
+67            android:description="@string/accessibility_description"
+67-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:46:13-68
+68            android:exported="true"
+68-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:47:13-36
+69            android:label="@string/accessibility_service_name"
+69-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:48:13-63
+70            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+70-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:49:13-79
+71            <intent-filter>
+71-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:50:13-52:29
+72                <action android:name="android.accessibilityservice.AccessibilityService" />
+72-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:51:17-92
+72-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:51:25-89
+73            </intent-filter>
+74
+75            <meta-data
+75-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:53:13-55:73
+76                android:name="android.accessibilityservice"
+76-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:54:17-60
+77                android:resource="@xml/drawing_accessibility_service" />
+77-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:55:17-70
+78        </service>
+79        <service
+79-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:58:9-65:19
+80            android:name="com.tracolivre.automator.AccessibilityKeepAliveService"
+80-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:59:13-58
+81            android:exported="false"
+81-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:60:13-37
+82            android:foregroundServiceType="specialUse" >
+82-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:61:13-55
+83            <property
+83-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:62:13-64:75
+84                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+84-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:63:17-76
+85                android:value="@string/accessibility_keep_alive_reason" />
+85-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:64:17-72
+86        </service>
+87        <service
+87-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:67:9-70:61
+88            android:name="com.tracolivre.automator.MusicPlaybackService"
+88-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:68:13-49
+89            android:exported="false"
+89-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:69:13-37
+90            android:foregroundServiceType="mediaPlayback" />
+90-->C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:70:13-58
+91
+92        <provider
+92-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:24:9-32:20
+93            android:name="androidx.startup.InitializationProvider"
+93-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:25:13-67
+94            android:authorities="com.tracolivre.automator.androidx-startup"
+94-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:26:13-68
+95            android:exported="false" >
+95-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:27:13-37
+96            <meta-data
+96-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:29:13-31:52
+97                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+97-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:30:17-85
+98                android:value="androidx.startup" />
+98-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:31:17-49
+99        </provider>
+100
+101        <receiver
+101-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:34:9-52:20
+102            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+102-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:35:13-76
+103            android:directBootAware="false"
+103-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:36:13-44
+104            android:enabled="true"
+104-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:37:13-35
+105            android:exported="true"
+105-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:38:13-36
+106            android:permission="android.permission.DUMP" >
+106-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:39:13-57
+107            <intent-filter>
+107-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:40:13-42:29
+108                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+108-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:17-91
+108-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:41:25-88
+109            </intent-filter>
+110            <intent-filter>
+110-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:43:13-45:29
+111                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+111-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:17-85
+111-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:44:25-82
+112            </intent-filter>
+113            <intent-filter>
+113-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:46:13-48:29
+114                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+114-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:17-88
+114-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:47:25-85
+115            </intent-filter>
+116            <intent-filter>
+116-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:49:13-51:29
+117                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+117-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:17-95
+117-->[androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:50:25-92
+118            </intent-filter>
+119        </receiver>
+120    </application>
+121
+122</manifest>

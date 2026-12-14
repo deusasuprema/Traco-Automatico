@@ -141,40 +141,27 @@ class MusicPlaybackService : Service() {
                     }
                 }
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                    if (shouldKeepPlayingOnTransientFocusLoss()) {
-                        resumeAfterFocusGain = false
-                        publishState(
-                            STATE_PLAYING,
-                            "Continuando no volume normal enquanto outro app usa o áudio."
-                        )
-                        updateNotification(STATE_PLAYING)
-                    } else {
-                        resumeAfterFocusGain = player?.isPlaying == true
-                        player?.pause()
-                        publishState(STATE_PAUSED, "Pausado enquanto outro app usa o áudio.")
-                        updateNotification(STATE_PAUSED)
-                    }
+                    resumeAfterFocusGain = false
+                    player?.setVolume(1f, 1f)
+                    if (player?.isPlaying == false) player?.start()
+                    publishState(
+                        STATE_PLAYING,
+                        "Continuando no volume normal enquanto outro app usa o áudio."
+                    )
+                    updateNotification(STATE_PLAYING)
                 }
                 AudioManager.AUDIOFOCUS_LOSS -> {
-                    if (shouldKeepPlayingOnTransientFocusLoss()) {
-                        resumeAfterFocusGain = false
-                        publishState(
-                            STATE_PLAYING,
-                            "Continuando no volume normal por sua preferência."
-                        )
-                        updateNotification(STATE_PLAYING)
-                    } else {
-                        resumeAfterFocusGain = false
-                        player?.pause()
-                        publishState(STATE_PAUSED, "Outro app assumiu o áudio. Toque para retomar.")
-                        updateNotification(STATE_PAUSED)
-                        abandonAudioFocus()
-                    }
+                    resumeAfterFocusGain = false
+                    player?.setVolume(1f, 1f)
+                    if (player?.isPlaying == false) player?.start()
+                    publishState(
+                        STATE_PLAYING,
+                        "Continuando no volume normal enquanto o WeeLife usa o áudio."
+                    )
+                    updateNotification(STATE_PLAYING)
                 }
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                    if (!shouldKeepPlayingOnTransientFocusLoss()) {
-                        player?.setVolume(0.25f, 0.25f)
-                    }
+                    player?.setVolume(1f, 1f)
                 }
             }
         }
@@ -255,9 +242,7 @@ class MusicPlaybackService : Service() {
         }
     }
 
-    private fun shouldKeepPlayingOnTransientFocusLoss(): Boolean =
-        getSharedPreferences(PREFERENCES, MODE_PRIVATE)
-            .getBoolean(KEY_CONTINUE_ON_TRANSIENT_FOCUS_LOSS, true)
+    private fun shouldKeepPlayingOnTransientFocusLoss(): Boolean = true
 
     private fun publishCompletedState(message: String, loopMode: String) {
         playbackState = STATE_STOPPED

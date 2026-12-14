@@ -1,20 +1,20 @@
 -- Merging decision tree log ---
 provider#androidx.core.content.FileProvider
-INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:31:9-39:20
+INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:34:9-42:20
 	android:grantUriPermissions
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:35:13-47
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:38:13-47
 	android:authorities
 		INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:33:13-59
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:36:13-59
 	android:exported
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:34:13-37
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:37:13-37
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:32:13-62
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:35:13-62
 manifest
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:1:1-69:12
-INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:1:1-69:12
-INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:1:1-69:12
-INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:1:1-69:12
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:1:1-72:12
+INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:1:1-72:12
+INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:1:1-72:12
+INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:1:1-72:12
 MERGED from [androidx.activity:activity-ktx:1.10.1] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\9b53973875d4dc8be171a0e791310188\transformed\activity-ktx-1.10.1\AndroidManifest.xml:2:1-7:12
 MERGED from [androidx.activity:activity:1.10.1] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\4f1f0a5ae2cd969aae2e7e34f42d6454\transformed\activity-1.10.1\AndroidManifest.xml:17:1-22:12
 MERGED from [androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:17:1-30:12
@@ -47,41 +47,51 @@ uses-permission#android.permission.INTERNET
 ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:2:5-67
 	android:name
 		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:2:22-64
+uses-permission#android.permission.READ_MEDIA_AUDIO
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:3:5-75
+	android:name
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:3:22-72
+uses-permission#android.permission.READ_EXTERNAL_STORAGE
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:4:5-5:38
+	android:maxSdkVersion
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:5:9-35
+	android:name
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:4:22-77
 uses-permission#android.permission.REQUEST_INSTALL_PACKAGES
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:3:5-83
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:6:5-83
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:3:22-80
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:6:22-80
 uses-permission#android.permission.FOREGROUND_SERVICE
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:4:5-77
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:7:5-77
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:4:22-74
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:7:22-74
 uses-permission#android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:5:5-92
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:8:5-92
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:5:22-89
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:8:22-89
 uses-permission#android.permission.POST_NOTIFICATIONS
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:6:5-77
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:9:5-77
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:6:22-74
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:9:22-74
 uses-permission#android.permission.FOREGROUND_SERVICE_SPECIAL_USE
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:7:5-89
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:5-89
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:7:22-86
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:22-86
 queries
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:8:5-13:15
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:11:5-16:15
 intent#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:9:9-12:18
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:12:9-15:18
 action#android.intent.action.MAIN
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:13-65
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:13:13-65
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:10:21-62
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:13:21-62
 category#android.intent.category.LAUNCHER
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:11:13-73
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:14:13-73
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:11:23-70
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:14:23-70
 application
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:15:5-68:19
-INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:15:5-68:19
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:18:5-71:19
+INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:18:5-71:19
 MERGED from [androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:28:5-89
 MERGED from [androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:28:5-89
 MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\e27198bbd7eea89dd9b8d0a2d316bf4f\transformed\profileinstaller-1.4.0\AndroidManifest.xml:23:5-53:19
@@ -95,77 +105,77 @@ MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] C:\Users\Ad
 	android:appComponentFactory
 		ADDED from [androidx.core:core:1.15.0] C:\Users\Administrator\.gradle\caches\8.11.1\transforms\43338be908b30fb098de977eb8592cb8\transformed\core-1.15.0\AndroidManifest.xml:28:18-86
 	android:supportsRtl
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:20:9-35
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:23:9-35
 	android:label
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:18:9-41
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:21:9-41
 	android:roundIcon
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:19:9-48
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:22:9-48
 	android:icon
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:17:9-43
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:20:9-43
 	android:allowBackup
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:16:9-36
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:19:9-36
 	android:theme
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:21:9-40
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:24:9-40
 activity#com.tracolivre.automator.MainActivity
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:22:9-29:20
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:25:9-32:20
 	android:exported
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:24:13-36
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:27:13-36
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:23:13-41
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:26:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:25:13-28:29
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:28:13-31:29
 service#com.tracolivre.automator.DrawingAccessibilityService
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:41:9-53:19
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:44:9-56:19
 	android:label
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:45:13-63
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:48:13-63
 	android:exported
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:44:13-36
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:47:13-36
 	android:permission
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:46:13-79
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:49:13-79
 	android:description
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:43:13-68
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:46:13-68
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:42:13-56
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:45:13-56
 intent-filter#action:name:android.accessibilityservice.AccessibilityService
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:47:13-49:29
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:50:13-52:29
 action#android.accessibilityservice.AccessibilityService
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:48:17-92
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:51:17-92
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:48:25-89
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:51:25-89
 meta-data#android.accessibilityservice
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:50:13-52:73
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:53:13-55:73
 	android:resource
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:52:17-70
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:55:17-70
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:51:17-60
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:54:17-60
 service#com.tracolivre.automator.AccessibilityKeepAliveService
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:55:9-62:19
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:58:9-65:19
 	android:exported
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:57:13-37
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:60:13-37
 	android:foregroundServiceType
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:58:13-55
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:61:13-55
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:56:13-58
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:59:13-58
 property#android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:59:13-61:75
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:62:13-64:75
 	android:value
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:61:17-72
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:64:17-72
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:60:17-76
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:63:17-76
 service#com.tracolivre.automator.MusicPlaybackService
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:64:9-67:61
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:67:9-70:61
 	android:exported
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:66:13-37
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:69:13-37
 	android:foregroundServiceType
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:67:13-58
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:70:13-58
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:65:13-49
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:68:13-49
 meta-data#android.support.FILE_PROVIDER_PATHS
-ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:36:13-38:61
+ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:39:13-41:61
 	android:resource
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:38:17-58
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:41:17-58
 	android:name
-		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:37:17-67
+		ADDED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml:40:17-67
 uses-sdk
 INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from C:\Users\Administrator\Documents\GitHub\Traco Automatico\android\app\src\main\AndroidManifest.xml
