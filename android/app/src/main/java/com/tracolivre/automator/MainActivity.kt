@@ -1819,7 +1819,11 @@ class MainActivity : ComponentActivity() {
         ) ?: error("Não foi possível abrir a imagem baixada.")
     }
 
-    private fun setSelectedImage(bitmap: Bitmap) {
+    private fun setSelectedImage(
+        bitmap: Bitmap,
+        openTargetWhenReady: Boolean = true,
+        autoPrepare: Boolean = true
+    ) {
         selectedBitmap?.takeIf { it !== bitmap }?.recycle()
         selectedBitmap = bitmap
         previewPlaceholder.visibility = View.GONE
@@ -1833,9 +1837,14 @@ class MainActivity : ComponentActivity() {
         detail = TraceProcessor.recommendDetail(bitmap)
         detailSlider.progress = detail
         invalidatePendingPlan("Imagem carregada.")
-        statusLabel.text =
+        statusLabel.text = if (!autoPrepare) {
+            "Recorte aplicado. Confira a imagem e toque em Preparar desenho para continuar."
+        } else if (openTargetWhenReady) {
             "Imagem carregada. Detalhe sugerido: $detail%. Preparando o desenho automaticamente."
-        prepareDrawing(openTargetWhenReady = true)
+        } else {
+            "Recorte aplicado. Preparando os traços para você conferir a imagem."
+        }
+        if (autoPrepare) prepareDrawing(openTargetWhenReady)
     }
 
     private fun removeSelectedImage() {
@@ -1877,7 +1886,7 @@ class MainActivity : ComponentActivity() {
         val bitmap = selectedBitmap ?: return
         val cropSelection = CropSelectionView(bitmap)
         val preview = FrameLayout(this).apply {
-            layoutParams = ViewGroup.LayoutParams(
+            layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 dp(320)
             )
@@ -1902,9 +1911,17 @@ class MainActivity : ComponentActivity() {
             .setPositiveButton("Aplicar", null)
             .create()
         dialog.setOnShowListener {
+            preview.layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(320)
+            )
+            preview.requestLayout()
             dialog.window?.setLayout(
                 (resources.displayMetrics.widthPixels - dp(32)).coerceAtMost(dp(440)),
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                minOf(
+                    dp(600),
+                    resources.displayMetrics.heightPixels - dp(96)
+                )
             )
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val crop = cropSelection.bitmapCrop()
@@ -1914,7 +1931,11 @@ class MainActivity : ComponentActivity() {
                 }
                 val cropped = Bitmap.createBitmap(bitmap, crop.left, crop.top, crop.width(), crop.height())
                 dialog.dismiss()
-                setSelectedImage(cropped)
+                setSelectedImage(
+                    cropped,
+                    openTargetWhenReady = false,
+                    autoPrepare = false
+                )
             }
         }
         dialog.show()
