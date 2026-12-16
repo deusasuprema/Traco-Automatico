@@ -21,6 +21,8 @@ import android.provider.Settings
 import android.provider.OpenableColumns
 import android.provider.MediaStore
 import android.content.ContentUris
+import android.text.Editable
+import android.text.TextWatcher
 import android.text.InputType
 import android.util.Log
 import android.view.Gravity
@@ -102,11 +104,12 @@ class MainActivity : ComponentActivity() {
         private const val MUSIC_PREFERENCES = "party_dj_audio"
         private const val KEY_AUDIO_URI = "selected_audio_uri"
         private const val KEY_AUDIO_TITLE = "selected_audio_title"
+        private const val KEY_MUSIC_LOOP_MODE = "music_loop_mode"
         private const val KEY_NOTIFICATION_PERMISSION_REQUESTED = "notification_permission_requested"
         private const val MUSIC_MODE_LOCAL = "local"
         private const val MUSIC_MODE_RADIO = "radio"
         private const val MUSIC_MODE_YOUTUBE = "youtube"
-        private const val MUSIC_MODE_SPOTIFY = "spotify"
+        private const val LOCAL_MUSIC_PAGE_SIZE = 8
         private const val RADIO_DIRECTORY_URL =
             "https://de1.api.radio-browser.info/json/stations/search"
         private const val KEY_LAST_AUTO_PROMPTED_VERSION = "last_auto_prompted_version"
@@ -116,11 +119,19 @@ class MainActivity : ComponentActivity() {
         private const val MAX_UPDATE_SIZE = 100L * 1024L * 1024L
         private const val ACCESSIBILITY_BIND_GRACE_MS = 5000L
         private const val TAG = "MainActivity"
-        private const val INK = 0xff292843.toInt()
-        private const val MUTED = 0xff77768c.toInt()
-        private const val PURPLE = 0xff6858e8.toInt()
-        private const val BACKGROUND = 0xfff6f5fb.toInt()
-        private const val BORDER = 0xffe9e7f2.toInt()
+        private const val INK = 0xfff4f3fa.toInt()
+        private const val MUTED = 0xffa6abc4.toInt()
+        private const val PURPLE = 0xff9a72ff.toInt()
+        private const val BACKGROUND = 0xff151728.toInt()
+        private const val BORDER = 0xff373b58.toInt()
+        private const val MUSIC_BACKGROUND = 0xff151728.toInt()
+        private const val MUSIC_SURFACE = 0xff22253b.toInt()
+        private const val MUSIC_SURFACE_RAISED = 0xff2b2f49.toInt()
+        private const val MUSIC_TEXT = 0xfff4f3fa.toInt()
+        private const val MUSIC_MUTED = 0xffa6abc4.toInt()
+        private const val MUSIC_ACCENT = 0xff9a72ff.toInt()
+        private const val MUSIC_ACCENT_PINK = 0xffff718e.toInt()
+        private const val MUSIC_STROKE = 0xff373b58.toInt()
     }
 
     private lateinit var imagePicker: ActivityResultLauncher<PickVisualMediaRequest>
@@ -145,6 +156,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var drawingContent: LinearLayout
     private lateinit var musicContent: LinearLayout
     private lateinit var drawingBottomBar: View
+    private lateinit var appScrollView: ScrollView
+    private lateinit var appRoot: LinearLayout
+    private lateinit var appTopBar: LinearLayout
+    private lateinit var appNavigationBar: LinearLayout
+    private lateinit var appDivider: View
     private lateinit var musicTrackLabel: TextView
     private lateinit var musicStatusLabel: TextView
     private lateinit var notificationStatusLabel: TextView
@@ -153,15 +169,18 @@ class MainActivity : ComponentActivity() {
     private lateinit var musicLoopButton: Button
     private lateinit var localMusicPanel: LinearLayout
     private lateinit var localMusicList: LinearLayout
+    private lateinit var localMusicSearchInput: EditText
+    private lateinit var localMusicPageLabel: TextView
+    private lateinit var localMusicPreviousPageButton: Button
+    private lateinit var localMusicNextPageButton: Button
+    private val musicSourceButtons = mutableMapOf<String, Button>()
     private lateinit var radioMusicPanel: LinearLayout
     private lateinit var youtubeMusicPanel: LinearLayout
-    private lateinit var spotifyMusicPanel: LinearLayout
     private lateinit var radioSearchInput: EditText
     private lateinit var radioSearchStatus: TextView
     private lateinit var radioResults: LinearLayout
     private lateinit var youtubeSearchInput: EditText
     private lateinit var youtubeWebView: WebView
-    private lateinit var spotifyWebView: WebView
     private lateinit var keepMusicDuringFocusLossSwitch: Switch
     private lateinit var lineArtSwitch: Switch
     private lateinit var lineArtStatusLabel: TextView
@@ -172,6 +191,7 @@ class MainActivity : ComponentActivity() {
     private var currentMusicMode = MUSIC_MODE_LOCAL
     private val localMusicPlaylist = mutableListOf<LocalMusicTrack>()
     private var currentLocalTrackIndex = -1
+    private var currentLocalPage = 0
     private var musicLoopMode = MusicLoopMode.NORMAL
     private var radioSearchThread: Thread? = null
     private var musicReceiverRegistered = false
@@ -198,10 +218,17 @@ class MainActivity : ComponentActivity() {
                 intent.getStringExtra(MusicPlaybackService.EXTRA_TITLE).orEmpty(),
                 intent.getStringExtra(MusicPlaybackService.EXTRA_MESSAGE).orEmpty()
             )
-            if (completed && loopMode == MusicPlaybackService.LOOP_ALL &&
-                currentMusicMode == MUSIC_MODE_LOCAL
-            ) {
-                playAdjacentLocalTrack(1)
+            if (completed && currentMusicMode == MUSIC_MODE_LOCAL) {
+                when (loopMode ?: MusicPlaybackService.LOOP_NORMAL) {
+                    MusicPlaybackService.LOOP_ALL -> playAdjacentLocalTrack(1)
+                    MusicPlaybackService.LOOP_NORMAL -> {
+                        if (currentLocalTrackIndex + 1 < localMusicPlaylist.size) {
+                            playAdjacentLocalTrack(1)
+                        } else {
+                            musicStatusLabel.text = "Fim da playlist."
+                        }
+                    }
+                }
             }
         }
     }
@@ -219,7 +246,7 @@ class MainActivity : ComponentActivity() {
             ActivityResultContracts.RequestPermission()
         ) { granted ->
             if (granted) {
-                loadLocalMusicPlaylist(autoStart = localMusicPlaylist.isEmpty())
+                loadLocalMusicPlaylist()
             } else {
                 musicStatusLabel.text = "Permita acesso às músicas para listar o áudio do aparelho."
             }
@@ -253,6 +280,12 @@ class MainActivity : ComponentActivity() {
             } else {
                 statusLabel.text = "Permita a instalação de apps desconhecidos para atualizar."
             }
+        }
+        musicLoopMode = when (getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE)
+            .getString(KEY_MUSIC_LOOP_MODE, MusicPlaybackService.LOOP_NORMAL)) {
+            MusicPlaybackService.LOOP_ONE -> MusicLoopMode.ONE
+            MusicPlaybackService.LOOP_ALL -> MusicLoopMode.ALL
+            else -> MusicLoopMode.NORMAL
         }
         buildInterface()
         val savedAudio = getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE)
@@ -298,7 +331,6 @@ class MainActivity : ComponentActivity() {
                 "Controle a reprodução pelo WeeLife Party DJ."
             )
             if (currentMusicMode == MUSIC_MODE_YOUTUBE) youtubeWebView.onResume()
-            if (currentMusicMode == MUSIC_MODE_SPOTIFY) spotifyWebView.onResume()
             refreshNotificationStatus()
             if (pendingMusicStart) {
                 pendingMusicStart = false
@@ -310,7 +342,6 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         isInForeground = false
         if (::youtubeWebView.isInitialized) youtubeWebView.onPause()
-        if (::spotifyWebView.isInitialized) spotifyWebView.onPause()
         if (::youtubeWebView.isInitialized) youtubeWebView.onPause()
         if (::statusLabel.isInitialized) statusLabel.removeCallbacks(accessibilityStatusCheck)
         if (musicReceiverRegistered) {
@@ -328,10 +359,6 @@ class MainActivity : ComponentActivity() {
             youtubeWebView.stopLoading()
             youtubeWebView.destroy()
         }
-        if (::spotifyWebView.isInitialized) {
-            spotifyWebView.stopLoading()
-            spotifyWebView.destroy()
-        }
         imageSearchDialog?.dismiss()
         updatePromptDialog?.dismiss()
         selectedBitmap?.recycle()
@@ -343,6 +370,7 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(BACKGROUND)
         }
+        appRoot = root
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             val safeInsets = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
@@ -351,14 +379,17 @@ class MainActivity : ComponentActivity() {
             insets
         }
         setContentView(root)
-        root.addView(buildTopBar(), LinearLayout.LayoutParams(
+        appTopBar = buildTopBar()
+        root.addView(appTopBar, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             dp(60)
         ))
-        root.addView(View(this).apply {
+        appDivider = View(this).apply {
             setBackgroundColor(BORDER)
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
-        root.addView(buildNavigation(), LinearLayout.LayoutParams(
+        }
+        root.addView(appDivider, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+        appNavigationBar = buildNavigation()
+        root.addView(appNavigationBar, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             dp(48)
         ))
@@ -375,11 +406,13 @@ class MainActivity : ComponentActivity() {
         musicContent = buildMusicScreen().apply { visibility = View.GONE }
         content.addView(drawingContent)
         content.addView(musicContent)
-        val scrollView = ScrollView(this).apply {
+        appScrollView = ScrollView(this).apply {
             isFillViewport = true
             addView(content)
         }
-        root.addView(scrollView, LinearLayout.LayoutParams(
+        content.setBackgroundColor(Color.TRANSPARENT)
+        appRoot.setBackgroundColor(BACKGROUND)
+        root.addView(appScrollView, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             0,
             1f
@@ -392,12 +425,13 @@ class MainActivity : ComponentActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         ))
+        showAppSection(showMusic = false)
     }
 
-    private fun buildNavigation(): View {
+    private fun buildNavigation(): LinearLayout {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(MUSIC_SURFACE)
         }
         row.addView(quietButton("Line Art") { showAppSection(showMusic = false) },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
@@ -410,30 +444,89 @@ class MainActivity : ComponentActivity() {
         drawingContent.visibility = if (showMusic) View.GONE else View.VISIBLE
         musicContent.visibility = if (showMusic) View.VISIBLE else View.GONE
         drawingBottomBar.visibility = if (showMusic) View.GONE else View.VISIBLE
+        appScrollView.post { appScrollView.scrollTo(0, 0) }
+        appRoot.setBackgroundColor(BACKGROUND)
+        appTopBar.setBackgroundColor(BACKGROUND)
+        appNavigationBar.setBackgroundColor(MUSIC_SURFACE)
+        appDivider.setBackgroundColor(MUSIC_STROKE)
+        window.statusBarColor = BACKGROUND
+        window.navigationBarColor = BACKGROUND
+        WindowCompat.getInsetsController(window, appRoot).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+        for (index in 0 until appTopBar.childCount) {
+            (appTopBar.getChildAt(index) as? TextView)?.setTextColor(
+                INK
+            )
+        }
+        for (index in 0 until appNavigationBar.childCount) {
+            val item = appNavigationBar.getChildAt(index) as? TextView ?: continue
+            val active = (index == 1) == showMusic
+            item.setTextColor(if (active) Color.WHITE else MUSIC_MUTED)
+            item.background = rounded(if (active) MUSIC_ACCENT else Color.TRANSPARENT, 12)
+        }
     }
 
     private fun buildMusicScreen(): LinearLayout {
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setBackgroundColor(MUSIC_BACKGROUND)
+            setPadding(0, dp(10), 0, dp(18))
         }
-        val card = cardColumn()
-        card.addView(makeText("WeeLife Party DJ", 20f, INK, bold = true))
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(4), dp(6), dp(4), dp(12))
+        }
+        card.addView(makeText("PARTY DJ", 11f, MUSIC_ACCENT, bold = true))
+        card.addView(makeText("Sua música, do seu jeito", 22f, MUSIC_TEXT, bold = true),
+            spacedParams(top = 3))
         card.addView(makeText(
-            "Escolha de onde tocar: arquivos do celular, rádios online, YouTube ou Spotify.",
+            "Escolha uma fonte e dê o play.",
             13f,
-            MUTED
-        ), spacedParams(top = 6, bottom = 12))
+            MUSIC_MUTED
+        ), spacedParams(top = 4, bottom = 14))
+
+        val playerHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = rounded(MUSIC_SURFACE, 18, MUSIC_STROKE)
+        }
+        val cover = TextView(this).apply {
+            text = "♫"
+            textSize = 34f
+            gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                intArrayOf(MUSIC_ACCENT, MUSIC_ACCENT_PINK)
+            ).apply { cornerRadius = dp(14).toFloat() }
+        }
+        playerHeader.addView(cover, LinearLayout.LayoutParams(dp(72), dp(72)))
+        val playerInfo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+        }
+        playerInfo.addView(makeText("TOCANDO AGORA", 10f, MUSIC_MUTED, bold = true))
+        musicTrackLabel = makeText("Nenhuma música selecionada", 16f, MUSIC_TEXT, bold = true, maxLines = 1)
+        playerInfo.addView(musicTrackLabel, spacedParams(top = 4))
+        musicStatusLabel = makeText("Selecione uma música para começar", 12f, MUSIC_MUTED, maxLines = 2)
+        playerInfo.addView(musicStatusLabel, spacedParams(top = 3))
+        playerHeader.addView(playerInfo, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        card.addView(playerHeader, spacedParams(bottom = 12))
 
         val sourceButtons = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            background = rounded(MUSIC_SURFACE, 16, MUSIC_STROKE)
         }
         sourceButtons.addView(sourceModeButton("Celular", MUSIC_MODE_LOCAL),
             LinearLayout.LayoutParams(0, dp(48), 1f))
         sourceButtons.addView(sourceModeButton("Rádio", MUSIC_MODE_RADIO),
             LinearLayout.LayoutParams(0, dp(48), 1f))
         sourceButtons.addView(sourceModeButton("YouTube", MUSIC_MODE_YOUTUBE),
-            LinearLayout.LayoutParams(0, dp(48), 1f))
-        sourceButtons.addView(sourceModeButton("Spotify", MUSIC_MODE_SPOTIFY),
             LinearLayout.LayoutParams(0, dp(48), 1f))
         card.addView(sourceButtons)
 
@@ -443,24 +536,65 @@ class MainActivity : ComponentActivity() {
         localMusicList = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        musicTrackLabel = makeText("Nenhuma música selecionada", 16f, INK, bold = true)
-        localMusicPanel.addView(musicTrackLabel, spacedParams(top = 12))
         localMusicPanel.addView(Button(this).apply {
             text = "Atualizar/Escolher músicas"
             isAllCaps = false
             setOnClickListener { audioPicker.launch(arrayOf("audio/*")) }
+            styleMusicButton(this)
         }, spacedParams(top = 10))
+        localMusicSearchInput = EditText(this).apply {
+            hint = "Filtrar músicas pelo nome"
+            isSingleLine = true
+            styleMusicInput(this)
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    currentLocalPage = 0
+                    renderLocalMusicPlaylist()
+                }
+                override fun afterTextChanged(s: Editable?) = Unit
+            })
+        }
+        localMusicPanel.addView(localMusicSearchInput, spacedParams(top = 8))
+        val pagingRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        localMusicPreviousPageButton = Button(this).apply {
+            text = "Anterior"
+            isAllCaps = false
+            setOnClickListener { moveLocalMusicPage(-1) }
+            styleMusicButton(this)
+        }
+        localMusicPageLabel = makeText("0 / 0", 13f, MUSIC_MUTED, bold = true)
+        localMusicPageLabel.gravity = Gravity.CENTER
+        localMusicNextPageButton = Button(this).apply {
+            text = "Próxima"
+            isAllCaps = false
+            setOnClickListener { moveLocalMusicPage(1) }
+            styleMusicButton(this)
+        }
+        pagingRow.addView(localMusicPreviousPageButton,
+            LinearLayout.LayoutParams(0, dp(48), 1f))
+        pagingRow.addView(localMusicPageLabel,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        pagingRow.addView(localMusicNextPageButton,
+            LinearLayout.LayoutParams(0, dp(48), 1f))
+        localMusicPanel.addView(pagingRow, spacedParams(top = 4))
         localMusicPanel.addView(localMusicList, spacedParams(top = 8))
         card.addView(localMusicPanel)
 
         radioMusicPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = rounded(MUSIC_SURFACE, 18, MUSIC_STROKE)
         }
         radioSearchInput = EditText(this).apply {
             hint = "Buscar estação (ex.: MPB, rock)"
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_SEARCH
+            styleMusicInput(this)
             setOnEditorActionListener { _, actionId, _ ->
                 if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                     searchRadioStations()
@@ -475,11 +609,12 @@ class MainActivity : ComponentActivity() {
             text = "Buscar rádios do Brasil"
             isAllCaps = false
             setOnClickListener { searchRadioStations() }
+            styleMusicButton(this, active = true)
         }, spacedParams(top = 4))
         radioSearchStatus = makeText(
             "Rádios online gratuitas. A disponibilidade depende de cada emissora.",
             12f,
-            MUTED
+            MUSIC_MUTED
         )
         radioMusicPanel.addView(radioSearchStatus, spacedParams(top = 8))
         radioResults = LinearLayout(this).apply {
@@ -491,11 +626,14 @@ class MainActivity : ComponentActivity() {
         youtubeMusicPanel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = rounded(MUSIC_SURFACE, 18, MUSIC_STROKE)
         }
         youtubeSearchInput = EditText(this).apply {
             hint = "Buscar vídeos no YouTube"
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_SEARCH
+            styleMusicInput(this)
             setOnEditorActionListener { _, actionId, _ ->
                 if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                     searchYouTube()
@@ -510,11 +648,12 @@ class MainActivity : ComponentActivity() {
             text = "Buscar no YouTube"
             isAllCaps = false
             setOnClickListener { searchYouTube() }
+            styleMusicButton(this, active = true)
         }, spacedParams(top = 4))
         youtubeMusicPanel.addView(makeText(
             "O vídeo toca no player oficial dentro do Party DJ. A reprodução em segundo plano pode depender do YouTube, da conta e do dispositivo; controles na notificação não são garantidos.",
             12f,
-            MUTED
+            MUSIC_MUTED
         ), spacedParams(top = 8))
         youtubeWebView = WebView(this).apply {
             settings.javaScriptEnabled = true
@@ -554,112 +693,38 @@ class MainActivity : ComponentActivity() {
         youtubeMusicPanel.addView(youtubeWebView, spacedParams(height = 480, top = 8))
         card.addView(youtubeMusicPanel)
 
-        spotifyMusicPanel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
-        }
-        val spotifySearchInput = EditText(this).apply {
-            hint = "Buscar música ou artista no Spotify"
-            isSingleLine = true
-            imeOptions = EditorInfo.IME_ACTION_SEARCH
-        }
-        spotifyMusicPanel.addView(spotifySearchInput, spacedParams(top = 10))
-        spotifyMusicPanel.addView(makeText(
-            "Use sua conta Spotify no player oficial. Login, Premium e reprodução em segundo plano dependem da Spotify.",
-            12f,
-            MUTED
-        ), spacedParams(top = 8))
-        spotifyWebView = WebView(this).apply {
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            settings.mediaPlaybackRequiresUserGesture = true
-            settings.textZoom = 120
-            settings.allowFileAccess = false
-            settings.allowContentAccess = false
-            setOnTouchListener { view, event ->
-                when (event.actionMasked) {
-                    android.view.MotionEvent.ACTION_DOWN,
-                    android.view.MotionEvent.ACTION_MOVE ->
-                        view.parent?.requestDisallowInterceptTouchEvent(true)
-                    android.view.MotionEvent.ACTION_UP,
-                    android.view.MotionEvent.ACTION_CANCEL ->
-                        view.parent?.requestDisallowInterceptTouchEvent(false)
-                }
-                false
-            }
-            webChromeClient = WebChromeClient()
-            webViewClient = object : WebViewClient() {
-                override fun shouldOverrideUrlLoading(
-                    view: WebView?,
-                    request: WebResourceRequest?
-                ): Boolean {
-                    val uri = request?.url ?: return false
-                    val host = uri.host.orEmpty().lowercase()
-                    val isSpotifyHost = host == "spotify.com" ||
-                        host.endsWith(".spotify.com")
-                    return uri.scheme != "https" || !isSpotifyHost
-                }
-            }
-            setBackgroundColor(Color.BLACK)
-            loadUrl("https://open.spotify.com/")
-        }
-        spotifyMusicPanel.addView(Button(this).apply {
-            text = "Buscar no Spotify"
-            isAllCaps = false
-            setOnClickListener {
-                val query = spotifySearchInput.text.toString().trim()
-                if (query.isBlank()) {
-                    musicStatusLabel.text = "Digite o nome de uma música ou artista."
-                } else {
-                    val encodedQuery = URLEncoder.encode(query, "UTF-8")
-                    spotifyWebView.loadUrl("https://open.spotify.com/search/$encodedQuery")
-                    musicStatusLabel.text = "Resultados do Spotify carregando no player oficial."
-                }
-            }
-        }, spacedParams(top = 4))
-        spotifyMusicPanel.addView(spotifyWebView, spacedParams(height = 480, top = 8))
-        card.addView(spotifyMusicPanel)
-
         musicControls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        musicPlayButton = Button(this).apply {
-            text = "Tocar"
-            isAllCaps = false
-            setOnClickListener { playCurrentMusic() }
-        }
-        musicControls.addView(Button(this).apply {
-            text = "Anterior"
-            isAllCaps = false
-            setOnClickListener { playAdjacentLocalTrack(-1) }
-        }, LinearLayout.LayoutParams(0, dp(52), 1f))
-        musicControls.addView(musicPlayButton, LinearLayout.LayoutParams(0, dp(52), 1f))
-        musicControls.addView(Button(this).apply {
-            text = "Próxima"
-            isAllCaps = false
-            setOnClickListener { playAdjacentLocalTrack(1) }
-        }, LinearLayout.LayoutParams(0, dp(52), 1f))
+        musicControls.addView(musicIconButton("⏮", "Faixa anterior") {
+            playAdjacentLocalTrack(-1)
+        }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        musicPlayButton = musicIconButton("▶", "Tocar") { playCurrentMusic() }
+        musicControls.addView(musicPlayButton, LinearLayout.LayoutParams(0, dp(54), 1.15f))
+        musicControls.addView(musicIconButton("⏭", "Próxima faixa") {
+            playAdjacentLocalTrack(1)
+        }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        musicControls.addView(musicIconButton("Ⅱ", "Pausar") {
+            sendMusicCommand(MusicPlaybackService.ACTION_PAUSE)
+        }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        musicControls.addView(musicIconButton("■", "Parar") {
+            sendMusicCommand(MusicPlaybackService.ACTION_STOP)
+        }, LinearLayout.LayoutParams(0, dp(48), 1f))
         musicLoopButton = Button(this).apply {
-            text = "Loop: Normal"
+            text = "↻  Loop: ${musicLoopMode.label}"
             isAllCaps = false
             setOnClickListener { cycleMusicLoopMode() }
         }
-        musicControls.addView(musicLoopButton, LinearLayout.LayoutParams(0, dp(52), 1f))
-        musicControls.addView(Button(this).apply {
-            text = "Pausar"
-            isAllCaps = false
-            setOnClickListener { sendMusicCommand(MusicPlaybackService.ACTION_PAUSE) }
-        }, LinearLayout.LayoutParams(0, dp(52), 1f))
-        musicControls.addView(Button(this).apply {
-            text = "Parar"
-            isAllCaps = false
-            setOnClickListener { sendMusicCommand(MusicPlaybackService.ACTION_STOP) }
-        }, LinearLayout.LayoutParams(0, dp(52), 1f))
         card.addView(musicControls, spacedParams(top = 8))
+        styleMusicButton(musicLoopButton, active = true)
+        card.addView(musicLoopButton, spacedParams(top = 6, bottom = 14))
 
         keepMusicDuringFocusLossSwitch = Switch(this).apply {
             text = "Manter música ativa quando o jogo usar o áudio"
+            setTextColor(MUSIC_TEXT)
+            thumbTintList = android.content.res.ColorStateList.valueOf(MUSIC_ACCENT)
+            trackTintList = android.content.res.ColorStateList.valueOf(MUSIC_STROKE)
             isChecked = getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE)
                 .getBoolean(MusicPlaybackService.KEY_CONTINUE_ON_TRANSIENT_FOCUS_LOSS, true)
             setOnCheckedChangeListener { _, enabled ->
@@ -675,27 +740,15 @@ class MainActivity : ComponentActivity() {
             MUTED
         ), spacedParams(top = 2))
 
-        notificationStatusLabel = makeText("", 12f, MUTED)
+        notificationStatusLabel = makeText("", 12f, MUSIC_MUTED)
         card.addView(notificationStatusLabel, spacedParams(top = 8))
         card.addView(Button(this).apply {
             text = "Ativar notificações do player"
             isAllCaps = false
             setOnClickListener { requestNotificationAccess() }
+            styleMusicButton(this)
         }, spacedParams(top = 2))
 
-        musicStatusLabel = makeText(
-            "Selecione um arquivo para começar.",
-            13f,
-            MUTED
-        ).apply {
-            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        }
-        card.addView(musicStatusLabel, spacedParams(top = 8))
-        card.addView(makeText(
-            "O áudio sai pelo alto-falante. Se o jogo reconhecer sua voz, mas não a música, ele pode estar filtrando sons que não parecem fala; verifique as opções de redução de ruído e sensibilidade do microfone no próprio jogo. O Party DJ não consegue injetar áudio diretamente no microfone de outro app.",
-            12f,
-            MUTED
-        ), spacedParams(top = 12))
         content.addView(card)
         showMusicMode(MUSIC_MODE_LOCAL)
         return content
@@ -705,6 +758,43 @@ class MainActivity : ComponentActivity() {
         text = title
         isAllCaps = false
         setOnClickListener { showMusicMode(mode) }
+        styleMusicButton(this, active = false)
+        musicSourceButtons[mode] = this
+    }
+
+    private fun styleMusicButton(button: Button, active: Boolean = false) {
+        button.isAllCaps = false
+        button.textSize = 13f
+        button.setTextColor(if (active) Color.WHITE else MUSIC_MUTED)
+        button.background = rounded(
+            if (active) MUSIC_ACCENT else MUSIC_SURFACE_RAISED,
+            14,
+            if (active) null else MUSIC_STROKE
+        )
+        button.backgroundTintList = null
+        button.setPadding(dp(10), dp(8), dp(10), dp(8))
+        button.minHeight = dp(44)
+    }
+
+    private fun styleMusicInput(input: EditText) {
+        input.setTextColor(MUSIC_TEXT)
+        input.setHintTextColor(MUSIC_MUTED)
+        input.background = rounded(MUSIC_SURFACE_RAISED, 14, MUSIC_STROKE)
+        input.backgroundTintList = null
+        input.setPadding(dp(14), dp(10), dp(14), dp(10))
+        input.minHeight = dp(48)
+    }
+
+    private fun musicIconButton(
+        symbol: String,
+        description: String,
+        action: () -> Unit
+    ) = Button(this).apply {
+        text = symbol
+        contentDescription = description
+        textSize = if (symbol == "▶") 21f else 17f
+        setOnClickListener { action() }
+        styleMusicButton(this, active = symbol == "▶")
     }
 
     private fun showMusicMode(mode: String) {
@@ -712,8 +802,10 @@ class MainActivity : ComponentActivity() {
         localMusicPanel.visibility = if (mode == MUSIC_MODE_LOCAL) View.VISIBLE else View.GONE
         radioMusicPanel.visibility = if (mode == MUSIC_MODE_RADIO) View.VISIBLE else View.GONE
         youtubeMusicPanel.visibility = if (mode == MUSIC_MODE_YOUTUBE) View.VISIBLE else View.GONE
-        spotifyMusicPanel.visibility = if (mode == MUSIC_MODE_SPOTIFY) View.VISIBLE else View.GONE
-        musicControls.visibility = if (mode == MUSIC_MODE_YOUTUBE || mode == MUSIC_MODE_SPOTIFY) View.GONE else View.VISIBLE
+        musicControls.visibility = if (mode == MUSIC_MODE_YOUTUBE) View.GONE else View.VISIBLE
+        musicSourceButtons.forEach { (sourceMode, button) ->
+            styleMusicButton(button, active = sourceMode == mode)
+        }
         if (mode == MUSIC_MODE_LOCAL) {
             ensureLocalMusicPermission()
         }
@@ -723,13 +815,6 @@ class MainActivity : ComponentActivity() {
             musicStatusLabel.text = "YouTube aberto no player incorporado."
         } else {
             youtubeWebView.onPause()
-        }
-        if (mode == MUSIC_MODE_SPOTIFY) {
-            sendMusicCommand(MusicPlaybackService.ACTION_STOP)
-            spotifyWebView.onResume()
-            musicStatusLabel.text = "Spotify aberto no player oficial."
-        } else {
-            spotifyWebView.onPause()
         }
     }
 
@@ -759,7 +844,10 @@ class MainActivity : ComponentActivity() {
                         radioResults.addView(Button(this).apply {
                             text = if (details.isBlank()) station.name else "${station.name}\n$details"
                             isAllCaps = false
+                            gravity = Gravity.CENTER_VERTICAL
+                            setPadding(dp(14), dp(10), dp(14), dp(10))
                             setOnClickListener { playRadioStation(station) }
+                            styleMusicButton(this)
                         }, spacedParams(top = 4))
                     }
                 }.onFailure { error ->
@@ -846,13 +934,13 @@ class MainActivity : ComponentActivity() {
         if (ContextCompat.checkSelfPermission(this, permission) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
-            loadLocalMusicPlaylist(autoStart = localMusicPlaylist.isEmpty())
+            loadLocalMusicPlaylist()
         } else {
             audioPermissionLauncher.launch(permission)
         }
     }
 
-    private fun loadLocalMusicPlaylist(autoStart: Boolean = false) {
+    private fun loadLocalMusicPlaylist() {
         val tracks = mutableListOf<LocalMusicTrack>()
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
@@ -888,7 +976,7 @@ class MainActivity : ComponentActivity() {
         localMusicPlaylist.clear()
         localMusicPlaylist += tracks
         if (tracks.isEmpty()) {
-            localMusicList.removeAllViews()
+            renderLocalMusicPlaylist()
             musicStatusLabel.text = "Nenhuma música encontrada no aparelho."
             musicTrackLabel.text = "Nenhuma música encontrada"
             currentMusicUri = null
@@ -901,8 +989,8 @@ class MainActivity : ComponentActivity() {
         } else -1
         currentLocalTrackIndex = if (previousIndex >= 0) previousIndex else 0
         renderLocalMusicPlaylist()
-        selectLocalTrack(currentLocalTrackIndex, start = autoStart)
-        musicStatusLabel.text = "${tracks.size} músicas encontradas. Reprodução automática iniciada."
+        selectLocalTrack(currentLocalTrackIndex, start = false)
+        musicStatusLabel.text = "${tracks.size} músicas encontradas. Toque em uma faixa para começar."
     }
 
     private fun selectAudioPlaylist(uris: List<Uri>) {
@@ -932,10 +1020,44 @@ class MainActivity : ComponentActivity() {
     private fun renderLocalMusicPlaylist() {
         if (!::localMusicList.isInitialized) return
         localMusicList.removeAllViews()
-        localMusicPlaylist.forEachIndexed { index, track ->
+        val query = if (::localMusicSearchInput.isInitialized) {
+            localMusicSearchInput.text.toString().trim()
+        } else ""
+        val matchingIndices = localMusicPlaylist.indices.filter { index ->
+            query.isBlank() || localMusicPlaylist[index].title.contains(query, ignoreCase = true)
+        }
+        val pageCount = (matchingIndices.size + LOCAL_MUSIC_PAGE_SIZE - 1) / LOCAL_MUSIC_PAGE_SIZE
+        currentLocalPage = currentLocalPage.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+        if (::localMusicPageLabel.isInitialized) {
+            localMusicPageLabel.text = if (pageCount == 0) "0 / 0" else "${currentLocalPage + 1} / $pageCount"
+            localMusicPreviousPageButton.isEnabled = currentLocalPage > 0
+            localMusicNextPageButton.isEnabled = currentLocalPage + 1 < pageCount
+        }
+        if (matchingIndices.isEmpty()) {
+            localMusicList.addView(makeText(
+                if (query.isBlank()) "Nenhuma música na lista." else "Nenhuma música corresponde à busca.",
+                13f,
+                MUSIC_MUTED
+            ), spacedParams(top = 8))
+            return
+        }
+        val pageStart = currentLocalPage * LOCAL_MUSIC_PAGE_SIZE
+        matchingIndices.drop(pageStart).take(LOCAL_MUSIC_PAGE_SIZE).forEach { index ->
+            val track = localMusicPlaylist[index]
             localMusicList.addView(Button(this).apply {
                 text = if (index == currentLocalTrackIndex) "▶ ${track.title}" else track.title
                 isAllCaps = false
+                textSize = 13f
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                setTextColor(if (index == currentLocalTrackIndex) Color.WHITE else MUSIC_TEXT)
+                background = rounded(
+                    if (index == currentLocalTrackIndex) 0xff393252.toInt() else MUSIC_SURFACE,
+                    12,
+                    if (index == currentLocalTrackIndex) MUSIC_ACCENT else MUSIC_STROKE
+                )
+                backgroundTintList = null
+                minHeight = dp(48)
                 setOnClickListener { selectLocalTrack(index, start = true) }
             }, spacedParams(top = 3))
         }
@@ -949,8 +1071,26 @@ class MainActivity : ComponentActivity() {
         currentMusicTitle = track.title
         musicTrackLabel.text = track.title
         musicStatusLabel.text = if (start) "Preparando ${track.title}..." else "Música pronta para tocar."
+        val visibleIndex = filteredLocalTrackIndices().indexOf(index)
+        if (visibleIndex >= 0) currentLocalPage = visibleIndex / LOCAL_MUSIC_PAGE_SIZE
         renderLocalMusicPlaylist()
         if (start) playCurrentMusic()
+    }
+
+    private fun filteredLocalTrackIndices(): List<Int> {
+        val query = if (::localMusicSearchInput.isInitialized) {
+            localMusicSearchInput.text.toString().trim()
+        } else ""
+        return localMusicPlaylist.indices.filter { index ->
+            query.isBlank() || localMusicPlaylist[index].title.contains(query, ignoreCase = true)
+        }
+    }
+
+    private fun moveLocalMusicPage(offset: Int) {
+        val pageCount = (filteredLocalTrackIndices().size + LOCAL_MUSIC_PAGE_SIZE - 1) /
+            LOCAL_MUSIC_PAGE_SIZE
+        currentLocalPage = (currentLocalPage + offset).coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+        renderLocalMusicPlaylist()
     }
 
     private fun playAdjacentLocalTrack(offset: Int) {
@@ -969,7 +1109,28 @@ class MainActivity : ComponentActivity() {
             MusicLoopMode.ONE -> MusicLoopMode.ALL
             MusicLoopMode.ALL -> MusicLoopMode.NORMAL
         }
-        musicLoopButton.text = "Loop: ${musicLoopMode.label}"
+        musicLoopButton.text = "↻  Loop: ${musicLoopMode.label}"
+        val serviceLoopMode = when (musicLoopMode) {
+            MusicLoopMode.NORMAL -> MusicPlaybackService.LOOP_NORMAL
+            MusicLoopMode.ONE -> MusicPlaybackService.LOOP_ONE
+            MusicLoopMode.ALL -> MusicPlaybackService.LOOP_ALL
+        }
+        getSharedPreferences(MUSIC_PREFERENCES, MODE_PRIVATE).edit()
+            .putString(KEY_MUSIC_LOOP_MODE, serviceLoopMode)
+            .apply()
+        if (MusicPlaybackService.playbackState in setOf(
+                MusicPlaybackService.STATE_PLAYING,
+                MusicPlaybackService.STATE_LOADING,
+                MusicPlaybackService.STATE_PAUSED
+            )
+        ) {
+            ContextCompat.startForegroundService(
+                this,
+                Intent(this, MusicPlaybackService::class.java)
+                    .setAction(MusicPlaybackService.ACTION_SET_LOOP_MODE)
+                    .putExtra(MusicPlaybackService.EXTRA_LOOP_MODE, serviceLoopMode)
+            )
+        }
     }
 
     private fun selectAudio(uri: Uri) {
@@ -1080,7 +1241,9 @@ class MainActivity : ComponentActivity() {
         if (!::musicStatusLabel.isInitialized) return
         if (title.isNotBlank()) musicTrackLabel.text = title
         if (message.isNotBlank()) musicStatusLabel.text = message
-        musicPlayButton.text = if (state == MusicPlaybackService.STATE_PLAYING) "Tocando" else "Tocar"
+        val isPlaying = state == MusicPlaybackService.STATE_PLAYING
+        musicPlayButton.text = if (isPlaying) "⏸" else "▶"
+        musicPlayButton.contentDescription = if (isPlaying) "Pausar música" else "Tocar música"
         musicPlayButton.isEnabled = state != MusicPlaybackService.STATE_PLAYING &&
             state != MusicPlaybackService.STATE_LOADING &&
             (currentMusicUri != null || state == MusicPlaybackService.STATE_PAUSED)
@@ -1095,12 +1258,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun buildTopBar(): View {
+    private fun buildTopBar(): LinearLayout {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), 0, dp(16), 0)
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(BACKGROUND)
         }
         val mark = ImageView(this).apply {
             setImageResource(com.tracolivre.automator.R.mipmap.ic_launcher)
@@ -1119,7 +1282,7 @@ class MainActivity : ComponentActivity() {
         val bar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(8))
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(MUSIC_SURFACE)
         }
         statusLabel = TextView(this).apply {
             text = "Escolha uma imagem para começar."
@@ -1137,6 +1300,7 @@ class MainActivity : ComponentActivity() {
             setTextColor(Color.WHITE)
             isEnabled = false
             backgroundTintList = android.content.res.ColorStateList.valueOf(PURPLE)
+            background = rounded(PURPLE, 14)
             setOnClickListener { prepareDrawing() }
         }
         bar.addView(prepareButton, LinearLayout.LayoutParams(
@@ -1161,7 +1325,7 @@ class MainActivity : ComponentActivity() {
             spacedParams(top = 4))
 
         previewFrame = FrameLayout(this).apply {
-            background = rounded(0xfffbfaff.toInt(), 18, BORDER)
+            background = rounded(MUSIC_SURFACE_RAISED, 18, MUSIC_STROKE)
             clipToOutline = true
         }
         previewImage = ImageView(this).apply {
@@ -1199,6 +1363,7 @@ class MainActivity : ComponentActivity() {
             text = "Ver contornos"
             isAllCaps = false
             visibility = View.GONE
+            styleMusicButton(this)
             setOnClickListener {
                 val showContours = tracePreviewView.visibility != View.VISIBLE
                 tracePreviewView.visibility = if (showContours) View.VISIBLE else View.GONE
@@ -1215,12 +1380,14 @@ class MainActivity : ComponentActivity() {
                     PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                 )
             }
+            styleMusicButton(this, active = true)
         }
         card.addView(chooseImageButton, spacedParams(top = 8))
         internetImageButton = Button(this).apply {
             text = "Pesquisar imagens no Google"
             isAllCaps = false
             setOnClickListener { showGoogleImageSearchDialog() }
+            styleMusicButton(this)
         }
         card.addView(internetImageButton, spacedParams(top = 4))
         removeImageButton = quietButton("Remover imagem") {
@@ -1263,8 +1430,9 @@ class MainActivity : ComponentActivity() {
         val browserStatus = TextView(this).apply {
             text = "Pesquise um termo, por exemplo: Art line Animes."
             textSize = 13f
-            setTextColor(MUTED)
+            setTextColor(MUSIC_MUTED)
             setPadding(dp(16), dp(6), dp(16), dp(6))
+            setBackgroundColor(MUSIC_BACKGROUND)
         }
         val queryInput = EditText(this).apply {
             hint = "Art line Animes"
@@ -1272,6 +1440,7 @@ class MainActivity : ComponentActivity() {
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             isSingleLine = true
             contentDescription = "Termo para pesquisar imagens no Google"
+            styleMusicInput(this)
         }
         val webView = WebView(this).apply {
             setBackgroundColor(Color.WHITE)
@@ -1325,6 +1494,7 @@ class MainActivity : ComponentActivity() {
             text = "Pesquisar"
             isAllCaps = false
             contentDescription = "Pesquisar no Google Imagens"
+            styleMusicButton(this, active = true)
         }
         val performSearch = {
             val query = queryInput.text.toString().trim()
@@ -1358,6 +1528,7 @@ class MainActivity : ComponentActivity() {
             text = "Fechar"
             isAllCaps = false
             setOnClickListener { dialog.dismiss() }
+            styleMusicButton(this)
         }
         val searchRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1369,6 +1540,7 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(4), dp(8), dp(4))
+            setBackgroundColor(MUSIC_SURFACE)
             addView(
                 makeText("Pesquisar imagens", 18f, INK, bold = true),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -1381,12 +1553,13 @@ class MainActivity : ComponentActivity() {
         val instructions = TextView(this).apply {
             text = "Mantenha uma imagem pressionada para usá-la. Verifique se você tem direito de usar a imagem."
             textSize = 12f
-            setTextColor(MUTED)
+            setTextColor(MUSIC_MUTED)
             setPadding(dp(16), dp(4), dp(16), dp(8))
+            setBackgroundColor(MUSIC_BACKGROUND)
         }
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.WHITE)
+            setBackgroundColor(MUSIC_BACKGROUND)
             addView(header, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 dp(56)
@@ -1423,7 +1596,7 @@ class MainActivity : ComponentActivity() {
         imageSearchDialog = dialog
         dialog.show()
         dialog.window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.WHITE))
+            setBackgroundDrawable(ColorDrawable(MUSIC_BACKGROUND))
             setLayout(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -1602,9 +1775,10 @@ class MainActivity : ComponentActivity() {
         removeImageButton.isEnabled = true
         detail = TraceProcessor.recommendDetail(bitmap)
         detailSlider.progress = detail
-        invalidatePendingPlan("Imagem carregada. Selecione o app de desenho e prepare os traços.")
+        invalidatePendingPlan("Imagem carregada.")
         statusLabel.text =
-            "Imagem carregada. Detalhe sugerido: $detail%. Você pode ajustar antes de preparar."
+            "Imagem carregada. Detalhe sugerido: $detail%. Preparando o desenho automaticamente."
+        prepareDrawing(openTargetWhenReady = true)
     }
 
     private fun removeSelectedImage() {
@@ -1650,7 +1824,7 @@ class MainActivity : ComponentActivity() {
         traceSummaryLabel.visibility = View.VISIBLE
     }
 
-    private fun prepareDrawing() {
+    private fun prepareDrawing(openTargetWhenReady: Boolean = false) {
         if (!isLineArtEnabled()) {
             statusLabel.text = "Line Art está desativado. Ative a opção nas Configurações para preparar um desenho."
             return
@@ -1666,7 +1840,7 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (!DrawingAccessibilityService.isConnected) {
-            waitForAccessibilityConnection()
+            waitForAccessibilityConnection(openTargetWhenReady)
             return
         }
 
@@ -1715,7 +1889,7 @@ class MainActivity : ComponentActivity() {
                         statusLabel.text = "Não encontrei contornos. Tente outra imagem ou ajuste o detalhe."
                         return@onSuccess
                     }
-                    queuePlan(strokes, imageAspect, target)
+                    queuePlan(strokes, imageAspect, target, openTargetWhenReady)
                 }.onFailure { error ->
                     statusLabel.text = "Não foi possível preparar o desenho: ${error.cause?.message ?: error.message}"
                 }
@@ -1723,7 +1897,7 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
-    private fun waitForAccessibilityConnection() {
+    private fun waitForAccessibilityConnection(openTargetWhenReady: Boolean) {
         if (accessibilityRetryPending) return
         accessibilityRetryPending = true
         prepareButton.isEnabled = false
@@ -1736,7 +1910,7 @@ class MainActivity : ComponentActivity() {
                 statusLabel.text = "Ative a Acessibilidade e toque novamente em Preparar desenho."
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             } else if (DrawingAccessibilityService.isConnected) {
-                prepareDrawing()
+                prepareDrawing(openTargetWhenReady)
             } else {
                 statusLabel.text =
                     "A Acessibilidade está marcada como ativa, mas o serviço não conectou. Confira a configuração do WeeLife Line Art."
@@ -1753,7 +1927,8 @@ class MainActivity : ComponentActivity() {
     private fun queuePlan(
         strokes: List<TraceStroke>,
         imageAspect: Float,
-        target: TargetApp
+        target: TargetApp,
+        openTargetWhenReady: Boolean
     ) {
         if (!isLineArtEnabled()) {
             invalidatePendingPlan("Line Art desativado.")
@@ -1778,6 +1953,14 @@ class MainActivity : ComponentActivity() {
                 .apply()
             statusLabel.text =
                 "Tudo pronto: ${strokes.size} traços. Abra “${target.label}” e marque a área manualmente."
+            if (openTargetWhenReady) {
+                val launchIntent = packageManager.getLaunchIntentForPackage(target.packageName)
+                if (launchIntent != null) {
+                    startActivity(launchIntent)
+                    statusLabel.text =
+                        "Tudo pronto: ${strokes.size} traços. Marque a área no app “${target.label}” para começar."
+                }
+            }
         } catch (error: Exception) {
             statusLabel.text = "Não foi possível preparar o desenho: ${error.message}"
         }
@@ -2114,7 +2297,24 @@ class MainActivity : ComponentActivity() {
         } else {
             targets.map { it.label }
         }
-        targetSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).also {
+        targetSpinner.adapter = object : ArrayAdapter<String>(
+            this,
+            android.R.layout.simple_spinner_item,
+            labels
+        ) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
+                (super.getView(position, convertView, parent) as TextView).apply {
+                    setTextColor(INK)
+                    setPadding(dp(12), dp(8), dp(12), dp(8))
+                }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: ViewGroup): View =
+                (super.getDropDownView(position, convertView, parent) as TextView).apply {
+                    setTextColor(INK)
+                    setBackgroundColor(MUSIC_SURFACE)
+                    setPadding(dp(12), dp(12), dp(12), dp(12))
+                }
+        }.also {
             it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         }
         targetSpinner.isEnabled = targets.isNotEmpty()
@@ -2145,6 +2345,9 @@ class MainActivity : ComponentActivity() {
 
         lineArtSwitch = Switch(this).apply {
             text = "Ativar WeeLife Line Art"
+            setTextColor(INK)
+            thumbTintList = android.content.res.ColorStateList.valueOf(PURPLE)
+            trackTintList = android.content.res.ColorStateList.valueOf(MUSIC_STROKE)
             isChecked = isLineArtEnabled()
             setOnCheckedChangeListener { _, enabled -> setLineArtEnabled(enabled) }
         }
@@ -2155,6 +2358,8 @@ class MainActivity : ComponentActivity() {
 
         card.addView(makeText("App de desenho", 14f, INK, bold = true), spacedParams(top = 14))
         targetSpinner = Spinner(this)
+        targetSpinner.background = rounded(MUSIC_SURFACE_RAISED, 12, MUSIC_STROKE)
+        targetSpinner.backgroundTintList = null
         card.addView(targetSpinner, spacedParams(height = 48, top = 4, bottom = 12))
 
         card.addView(makeText(
@@ -2274,7 +2479,7 @@ class MainActivity : ComponentActivity() {
     private fun cardColumn() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(16), dp(16), dp(16), dp(16))
-        background = rounded(Color.WHITE, 14, BORDER)
+        background = rounded(MUSIC_SURFACE, 14, MUSIC_STROKE)
     }
 
     private fun makeText(

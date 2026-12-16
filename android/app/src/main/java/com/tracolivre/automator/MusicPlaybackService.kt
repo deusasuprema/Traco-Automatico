@@ -24,6 +24,8 @@ class MusicPlaybackService : Service() {
     private var focusRequest: AudioFocusRequest? = null
     private var resumeAfterFocusGain = false
     private var currentTitle = ""
+    @Volatile
+    private var currentLoopMode = LOOP_NORMAL
 
     override fun onCreate() {
         super.onCreate()
@@ -34,6 +36,9 @@ class MusicPlaybackService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_PLAY -> startPlayback(intent)
+            ACTION_SET_LOOP_MODE -> {
+                currentLoopMode = normalizeLoopMode(intent.getStringExtra(EXTRA_LOOP_MODE))
+            }
             ACTION_RESUME -> resumePlayback()
             ACTION_PAUSE -> pausePlayback()
             ACTION_STOP -> stopPlayback()
@@ -57,7 +62,7 @@ class MusicPlaybackService : Service() {
             intent.getParcelableExtra(EXTRA_URI)
         }
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
-        val loopMode = intent.getStringExtra(EXTRA_LOOP_MODE).orEmpty()
+        currentLoopMode = normalizeLoopMode(intent.getStringExtra(EXTRA_LOOP_MODE))
         if (uri == null) {
             publishState(STATE_ERROR, "Selecione um arquivo de áudio válido.")
             stopSelf()
@@ -97,13 +102,13 @@ class MusicPlaybackService : Service() {
                     updateNotification(STATE_PLAYING)
                 }
                 setOnCompletionListener {
-                    isLooping = loopMode == LOOP_ONE
-                    if (loopMode == LOOP_ONE) {
+                    val completedLoopMode = currentLoopMode
+                    if (completedLoopMode == LOOP_ONE) {
                         start()
                         publishState(STATE_PLAYING, "Repetindo a música atual.")
                         updateNotification(STATE_PLAYING)
                     } else {
-                        publishCompletedState("A música terminou.", loopMode)
+                        publishCompletedState("A música terminou.", completedLoopMode)
                         stopPlayback()
                     }
                 }
@@ -244,6 +249,12 @@ class MusicPlaybackService : Service() {
 
     private fun shouldKeepPlayingOnTransientFocusLoss(): Boolean = true
 
+    private fun normalizeLoopMode(loopMode: String?): String = when (loopMode) {
+        LOOP_ONE -> LOOP_ONE
+        LOOP_ALL -> LOOP_ALL
+        else -> LOOP_NORMAL
+    }
+
     private fun publishCompletedState(message: String, loopMode: String) {
         playbackState = STATE_STOPPED
         playbackTitle = currentTitle
@@ -335,6 +346,7 @@ class MusicPlaybackService : Service() {
 
     companion object {
         const val ACTION_PLAY = "com.tracolivre.automator.music.PLAY"
+        const val ACTION_SET_LOOP_MODE = "com.tracolivre.automator.music.SET_LOOP_MODE"
         const val ACTION_RESUME = "com.tracolivre.automator.music.RESUME"
         const val ACTION_PAUSE = "com.tracolivre.automator.music.PAUSE"
         const val ACTION_STOP = "com.tracolivre.automator.music.STOP"
