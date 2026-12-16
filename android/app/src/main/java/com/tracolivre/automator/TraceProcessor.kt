@@ -79,7 +79,12 @@ object TraceProcessor {
         return bestDetail
     }
 
-    fun trace(bitmap: Bitmap, detail: Int): List<TraceStroke> {
+    fun trace(
+        bitmap: Bitmap,
+        detail: Int,
+        contrast: Int = 100,
+        smoothing: Int = 0
+    ): List<TraceStroke> {
         val scale = min(1f, MAX_SIDE.toFloat() / max(bitmap.width, bitmap.height))
         val width = max(2, (bitmap.width * scale).roundToInt())
         val height = max(2, (bitmap.height * scale).roundToInt())
@@ -88,7 +93,7 @@ object TraceProcessor {
         scaled.getPixels(pixels, 0, width, 0, 0, width, height)
         if (scaled !== bitmap) scaled.recycle()
 
-        val gray = IntArray(pixels.size) { index ->
+        val sourceGray = IntArray(pixels.size) { index ->
             val color = pixels[index]
             val luminance = (android.graphics.Color.red(color) * 299 +
                 android.graphics.Color.green(color) * 587 +
@@ -96,6 +101,7 @@ object TraceProcessor {
             val alpha = android.graphics.Color.alpha(color)
             (luminance * alpha + 255 * (255 - alpha)) / 255
         }
+        val gray = adjustGray(sourceGray, width, height, contrast, smoothing)
         val magnitude = FloatArray(pixels.size)
         val gradientX = FloatArray(pixels.size)
         val gradientY = FloatArray(pixels.size)
@@ -209,6 +215,33 @@ object TraceProcessor {
             "A imagem gerou mais de $MAX_STROKES traços. Reduza o detalhe e prepare novamente."
         }
         return result
+    }
+
+    private fun adjustGray(
+        source: IntArray,
+        width: Int,
+        height: Int,
+        contrast: Int,
+        smoothing: Int
+    ): IntArray {
+        var gray = source
+        repeat(smoothing.coerceIn(0, 4)) {
+            val blurred = gray.copyOf()
+            for (y in 1 until height - 1) {
+                for (x in 1 until width - 1) {
+                    var total = 0
+                    for (dy in -1..1) {
+                        for (dx in -1..1) total += gray[(y + dy) * width + x + dx]
+                    }
+                    blurred[y * width + x] = total / 9
+                }
+            }
+            gray = blurred
+        }
+        val factor = contrast.coerceIn(50, 150) / 100f
+        return IntArray(gray.size) { index ->
+            ((gray[index] - 128) * factor + 128).roundToInt().coerceIn(0, 255)
+        }
     }
 
     private fun simplify(points: List<TracePoint>, tolerance: Float): List<TracePoint> {

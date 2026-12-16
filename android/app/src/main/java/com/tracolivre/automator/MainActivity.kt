@@ -144,9 +144,19 @@ class MainActivity : ComponentActivity() {
     private lateinit var tracePreviewView: TracePreviewView
     private lateinit var traceSummaryLabel: TextView
     private lateinit var tracePreviewButton: Button
+    private lateinit var cropButton: Button
+    private lateinit var editStrokesButton: Button
+    private lateinit var saveDrawingButton: Button
+    private lateinit var openDrawingButton: Button
     private lateinit var targetSpinner: Spinner
     private lateinit var detailLabel: TextView
     private lateinit var detailSlider: SeekBar
+    private lateinit var contrastLabel: TextView
+    private lateinit var contrastSlider: SeekBar
+    private lateinit var smoothingLabel: TextView
+    private lateinit var smoothingSlider: SeekBar
+    private lateinit var drawingSpeedLabel: TextView
+    private lateinit var drawingSpeedSlider: SeekBar
     private lateinit var statusLabel: TextView
     private lateinit var prepareButton: View
     private lateinit var chooseImageButton: View
@@ -206,6 +216,11 @@ class MainActivity : ComponentActivity() {
     private var imageSearchDialog: Dialog? = null
     private var accessibilityRetryPending = false
     private var detail = 55
+    private var contrast = 100
+    private var smoothing = 0
+    private var drawingSpeed = DrawingAccessibilityService.DEFAULT_DRAWING_SPEED
+    private var preparedStrokes: List<TraceStroke> = emptyList()
+    private var preparedImageAspect = 1f
     private val accessibilityStatusCheck = Runnable { updateStatus() }
     private val musicStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -1349,6 +1364,7 @@ class MainActivity : ComponentActivity() {
         ))
         tracePreviewView = TracePreviewView()
         tracePreviewView.visibility = View.GONE
+        tracePreviewView.onStrokeRemoved = ::removePreparedStroke
         previewFrame.addView(tracePreviewView, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
@@ -1371,6 +1387,46 @@ class MainActivity : ComponentActivity() {
             }
         }
         card.addView(tracePreviewButton, spacedParams(top = 2))
+
+        cropButton = Button(this).apply {
+            text = "Recortar imagem"
+            isAllCaps = false
+            visibility = View.GONE
+            styleMusicButton(this)
+            setOnClickListener { showCropDialog() }
+        }
+        card.addView(cropButton, spacedParams(top = 2))
+
+        editStrokesButton = Button(this).apply {
+            text = "Apagar traço"
+            isAllCaps = false
+            visibility = View.GONE
+            styleMusicButton(this)
+            setOnClickListener {
+                val editing = !tracePreviewView.isEraseMode
+                tracePreviewView.setEraseMode(editing)
+                if (editing) tracePreviewView.visibility = View.VISIBLE
+                text = if (editing) "Concluir edição" else "Apagar traço"
+            }
+        }
+        card.addView(editStrokesButton, spacedParams(top = 2))
+
+        saveDrawingButton = Button(this).apply {
+            text = "Salvar desenho"
+            isAllCaps = false
+            visibility = View.GONE
+            styleMusicButton(this)
+            setOnClickListener { showSaveDrawingDialog() }
+        }
+        card.addView(saveDrawingButton, spacedParams(top = 2))
+
+        openDrawingButton = Button(this).apply {
+            text = "Abrir desenho salvo"
+            isAllCaps = false
+            styleMusicButton(this)
+            setOnClickListener { showSavedDrawingsDialog() }
+        }
+        card.addView(openDrawingButton, spacedParams(top = 2))
 
         chooseImageButton = Button(this).apply {
             text = "Escolher da galeria"
@@ -1764,11 +1820,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun setSelectedImage(bitmap: Bitmap) {
-        selectedBitmap?.recycle()
+        selectedBitmap?.takeIf { it !== bitmap }?.recycle()
         selectedBitmap = bitmap
         previewPlaceholder.visibility = View.GONE
         previewImage.setImageBitmap(bitmap)
         previewImage.visibility = View.VISIBLE
+        cropButton.visibility = View.VISIBLE
         clearTracePreview()
         prepareButton.isEnabled = true
         removeImageButton.visibility = View.VISIBLE
@@ -1786,6 +1843,7 @@ class MainActivity : ComponentActivity() {
         selectedBitmap = null
         previewImage.setImageDrawable(null)
         previewImage.visibility = View.GONE
+        cropButton.visibility = View.GONE
         previewPlaceholder.visibility = View.VISIBLE
         clearTracePreview()
         prepareButton.isEnabled = false
@@ -1804,24 +1862,178 @@ class MainActivity : ComponentActivity() {
 
     private fun clearTracePreview() {
         tracePreviewView.setStrokes(emptyList(), 1f)
+        tracePreviewView.setEraseMode(false)
+        preparedStrokes = emptyList()
         tracePreviewView.visibility = View.GONE
         tracePreviewButton.visibility = View.GONE
         tracePreviewButton.text = "Ver contornos"
+        editStrokesButton.visibility = View.GONE
+        editStrokesButton.text = "Apagar traço"
+        saveDrawingButton.visibility = View.GONE
         traceSummaryLabel.visibility = View.GONE
     }
 
-    private fun showTracePreview(strokes: List<TraceStroke>, selectedDetail: Int) {
-        val aspect = selectedBitmap?.let { it.width.toFloat() / it.height } ?: 1f
+    private fun showCropDialog() {
+        val bitmap = selectedBitmap ?: return
+        val cropSelection = CropSelectionView(bitmap)
+        val preview = FrameLayout(this).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(320)
+            )
+            addView(ImageView(this@MainActivity).apply {
+                setImageBitmap(bitmap)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = "Imagem para recorte"
+            }, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ))
+            addView(cropSelection, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ))
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Recortar imagem")
+            .setMessage("Arraste sobre a imagem para escolher a área.")
+            .setView(preview)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Aplicar", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.window?.setLayout(
+                (resources.displayMetrics.widthPixels - dp(32)).coerceAtMost(dp(440)),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val crop = cropSelection.bitmapCrop()
+                if (crop == null) {
+                    Toast.makeText(this, "Selecione uma área para recortar.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                val cropped = Bitmap.createBitmap(bitmap, crop.left, crop.top, crop.width(), crop.height())
+                dialog.dismiss()
+                setSelectedImage(cropped)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showTracePreview(
+        strokes: List<TraceStroke>,
+        selectedDetail: Int,
+        aspectOverride: Float? = null
+    ) {
+        preparedStrokes = strokes
+        preparedImageAspect = aspectOverride
+            ?: selectedBitmap?.let { it.width.toFloat() / it.height }
+            ?: 1f
+        val aspect = preparedImageAspect
         tracePreviewView.setStrokes(strokes, aspect)
         tracePreviewView.visibility = View.GONE
+        tracePreviewView.setEraseMode(false)
         tracePreviewButton.text = "Ver contornos"
         tracePreviewButton.visibility = if (strokes.isEmpty()) View.GONE else View.VISIBLE
+        editStrokesButton.visibility = if (strokes.isEmpty()) View.GONE else View.VISIBLE
+        saveDrawingButton.visibility = if (strokes.isEmpty()) View.GONE else View.VISIBLE
+        editStrokesButton.isEnabled = !isDrawingActive()
         traceSummaryLabel.text = if (strokes.isEmpty()) {
             "Nenhum contorno detectado."
         } else {
             "${strokes.size} traços · detalhe $selectedDetail%"
         }
         traceSummaryLabel.visibility = View.VISIBLE
+    }
+
+    private fun isDrawingActive(): Boolean {
+        val preferences = getSharedPreferences(DrawingAccessibilityService.PREFERENCES, MODE_PRIVATE)
+        return preferences.getBoolean(DrawingAccessibilityService.KEY_IS_DRAWING, false) ||
+            preferences.getBoolean(DrawingAccessibilityService.KEY_IS_PAUSED, false)
+    }
+
+    private fun removePreparedStroke(index: Int) {
+        if (isDrawingActive()) {
+            statusLabel.text = "Pare o desenho antes de editar os traços."
+            return
+        }
+        if (index !in preparedStrokes.indices) return
+        val updated = preparedStrokes.filterIndexed { strokeIndex, _ -> strokeIndex != index }
+        if (updated.isEmpty()) {
+            clearTracePreview()
+            invalidatePendingPlan("Todos os traços foram removidos.")
+            statusLabel.text = "Todos os traços foram removidos. Ajuste a imagem e prepare novamente."
+            return
+        }
+        preparedStrokes = updated
+        tracePreviewView.setStrokes(updated, preparedImageAspect)
+        traceSummaryLabel.text = "${updated.size} traços · detalhe $detail%"
+        runCatching { DrawingPlanFile.write(this, updated) }
+            .onSuccess {
+                statusLabel.text = "Traço removido. ${updated.size} traços restantes no plano."
+            }
+            .onFailure { error ->
+                statusLabel.text = "Não foi possível atualizar o plano: ${error.message}"
+            }
+    }
+
+    private fun showSaveDrawingDialog() {
+        if (preparedStrokes.isEmpty()) return
+        val nameInput = EditText(this).apply {
+            hint = "Nome do desenho"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            setSingleLine(true)
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Salvar desenho")
+            .setView(nameInput)
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Salvar", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                runCatching {
+                    DrawingPlanFile.saveNamed(
+                        this,
+                        nameInput.text.toString(),
+                        preparedImageAspect,
+                        preparedStrokes
+                    )
+                }.onSuccess { saved ->
+                    statusLabel.text = "Desenho “${saved.name}” salvo."
+                    dialog.dismiss()
+                }.onFailure { error ->
+                    nameInput.error = error.message ?: "Não foi possível salvar."
+                }
+            }
+        }
+        dialog.show()
+    }
+
+    private fun showSavedDrawingsDialog() {
+        val saved = DrawingPlanFile.listSaved(this)
+        if (saved.isEmpty()) {
+            Toast.makeText(this, "Ainda não há desenhos salvos.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Desenhos salvos")
+            .setItems(saved.map { "${it.name} · ${it.strokes.size} traços" }.toTypedArray()) { _, index ->
+                val plan = DrawingPlanFile.readSaved(this, saved[index].id) ?: run {
+                    statusLabel.text = "Não foi possível abrir esse desenho salvo."
+                    return@setItems
+                }
+                showTracePreview(plan.strokes, detail, plan.imageAspect)
+                val target = targets.getOrNull(targetSpinner.selectedItemPosition)
+                if (target == null) {
+                    statusLabel.text = "Escolha um app de desenho para abrir o projeto."
+                } else {
+                    queuePlan(plan.strokes, plan.imageAspect, target, openTargetWhenReady = true)
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun prepareDrawing(openTargetWhenReady: Boolean = false) {
@@ -1869,11 +2081,18 @@ class MainActivity : ComponentActivity() {
             return
         }
         val selectedDetail = detail
+        val selectedContrast = contrast
+        val selectedSmoothing = smoothing
         val imageAspect = bitmap.width.toFloat() / bitmap.height.toFloat()
         Thread {
             val result = try {
                 runCatching {
-                    TraceProcessor.trace(imageForProcessing, selectedDetail)
+                    TraceProcessor.trace(
+                        imageForProcessing,
+                        selectedDetail,
+                        selectedContrast,
+                        selectedSmoothing
+                    )
                 }
             } finally {
                 imageForProcessing.recycle()
@@ -2386,6 +2605,76 @@ class MainActivity : ComponentActivity() {
             })
         }
         card.addView(detailSlider, spacedParams(top = 2))
+
+        contrastLabel = makeText("Contraste · $contrast%", 12f, INK, bold = true)
+        card.addView(contrastLabel, spacedParams(top = 8))
+        contrastSlider = SeekBar(this).apply {
+            max = 100
+            progress = contrast - 50
+            progressTintList = android.content.res.ColorStateList.valueOf(PURPLE)
+            thumbTintList = android.content.res.ColorStateList.valueOf(PURPLE)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    contrast = progress + 50
+                    contrastLabel.text = "Contraste · $contrast%"
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+                override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+            })
+        }
+        card.addView(contrastSlider, spacedParams(top = 2))
+
+        smoothingLabel = makeText("Suavização · $smoothing", 12f, INK, bold = true)
+        card.addView(smoothingLabel, spacedParams(top = 8))
+        smoothingSlider = SeekBar(this).apply {
+            max = 4
+            progress = smoothing
+            progressTintList = android.content.res.ColorStateList.valueOf(PURPLE)
+            thumbTintList = android.content.res.ColorStateList.valueOf(PURPLE)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    smoothing = progress
+                    smoothingLabel.text = "Suavização · $smoothing"
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+                override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+            })
+        }
+        card.addView(smoothingSlider, spacedParams(top = 2))
+
+        drawingSpeed = getSharedPreferences(DrawingAccessibilityService.PREFERENCES, MODE_PRIVATE)
+            .getInt(
+                DrawingAccessibilityService.KEY_DRAWING_SPEED,
+                DrawingAccessibilityService.DEFAULT_DRAWING_SPEED
+            )
+            .coerceIn(
+                DrawingAccessibilityService.MIN_DRAWING_SPEED,
+                DrawingAccessibilityService.MAX_DRAWING_SPEED
+            )
+        drawingSpeedLabel = makeText("Velocidade · $drawingSpeed px/s", 12f, INK, bold = true)
+        card.addView(drawingSpeedLabel, spacedParams(top = 8))
+        drawingSpeedSlider = SeekBar(this).apply {
+            max = (DrawingAccessibilityService.MAX_DRAWING_SPEED -
+                DrawingAccessibilityService.MIN_DRAWING_SPEED) / 250
+            progress = (drawingSpeed - DrawingAccessibilityService.MIN_DRAWING_SPEED) / 250
+            progressTintList = android.content.res.ColorStateList.valueOf(PURPLE)
+            thumbTintList = android.content.res.ColorStateList.valueOf(PURPLE)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    drawingSpeed = DrawingAccessibilityService.MIN_DRAWING_SPEED + progress * 250
+                    drawingSpeedLabel.text = "Velocidade · $drawingSpeed px/s"
+                    getSharedPreferences(DrawingAccessibilityService.PREFERENCES, MODE_PRIVATE).edit()
+                        .putInt(DrawingAccessibilityService.KEY_DRAWING_SPEED, drawingSpeed)
+                        .apply()
+                }
+
+                override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
+                override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
+            })
+        }
+        card.addView(drawingSpeedSlider, spacedParams(top = 2))
         return card
     }
 
@@ -2434,6 +2723,93 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private inner class CropSelectionView(private val bitmap: Bitmap) : View(this@MainActivity) {
+        private val selectionPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        private var selection: android.graphics.RectF? = null
+        private var startX = 0f
+        private var startY = 0f
+
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            super.onDraw(canvas)
+            val bounds = imageBounds()
+            val selected = selection?.let { android.graphics.RectF(it) }
+            selectionPaint.color = 0x66000000
+            if (selected == null) {
+                canvas.drawRect(bounds, selectionPaint)
+            } else {
+                canvas.drawRect(bounds.left, bounds.top, bounds.right, selected.top, selectionPaint)
+                canvas.drawRect(bounds.left, selected.bottom, bounds.right, bounds.bottom, selectionPaint)
+                canvas.drawRect(bounds.left, selected.top, selected.left, selected.bottom, selectionPaint)
+                canvas.drawRect(selected.right, selected.top, bounds.right, selected.bottom, selectionPaint)
+                selectionPaint.color = Color.WHITE
+                selectionPaint.style = android.graphics.Paint.Style.STROKE
+                selectionPaint.strokeWidth = dp(2).toFloat()
+                canvas.drawRect(selected, selectionPaint)
+                selectionPaint.style = android.graphics.Paint.Style.FILL
+            }
+        }
+
+        override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+            val bounds = imageBounds()
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    if (!bounds.contains(event.x, event.y)) return false
+                    startX = event.x
+                    startY = event.y
+                    selection = android.graphics.RectF(startX, startY, startX, startY)
+                    invalidate()
+                    return true
+                }
+                android.view.MotionEvent.ACTION_MOVE,
+                android.view.MotionEvent.ACTION_UP -> {
+                    val x = event.x.coerceIn(bounds.left, bounds.right)
+                    val y = event.y.coerceIn(bounds.top, bounds.bottom)
+                    selection = android.graphics.RectF(
+                        minOf(startX, x),
+                        minOf(startY, y),
+                        maxOf(startX, x),
+                        maxOf(startY, y)
+                    )
+                    invalidate()
+                    return true
+                }
+                android.view.MotionEvent.ACTION_CANCEL -> {
+                    selection = null
+                    invalidate()
+                    return true
+                }
+            }
+            return true
+        }
+
+        fun bitmapCrop(): android.graphics.Rect? {
+            val bounds = imageBounds()
+            val selected = selection ?: return null
+            val left = ((selected.left - bounds.left) / bounds.width() * bitmap.width)
+                .toInt().coerceIn(0, bitmap.width - 1)
+            val top = ((selected.top - bounds.top) / bounds.height() * bitmap.height)
+                .toInt().coerceIn(0, bitmap.height - 1)
+            val right = kotlin.math.ceil(
+                (selected.right - bounds.left) / bounds.width() * bitmap.width
+            ).toInt().coerceIn(left + 1, bitmap.width)
+            val bottom = kotlin.math.ceil(
+                (selected.bottom - bounds.top) / bounds.height() * bitmap.height
+            ).toInt().coerceIn(top + 1, bitmap.height)
+            if (right - left < 16 || bottom - top < 16) return null
+            return android.graphics.Rect(left, top, right, bottom)
+        }
+
+        private fun imageBounds(): android.graphics.RectF {
+            if (width <= 0 || height <= 0) return android.graphics.RectF()
+            val scale = minOf(width.toFloat() / bitmap.width, height.toFloat() / bitmap.height)
+            val imageWidth = bitmap.width * scale
+            val imageHeight = bitmap.height * scale
+            val left = (width - imageWidth) / 2f
+            val top = (height - imageHeight) / 2f
+            return android.graphics.RectF(left, top, left + imageWidth, top + imageHeight)
+        }
+    }
+
     private inner class TracePreviewView : View(this@MainActivity) {
         private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             color = INK
@@ -2442,12 +2818,21 @@ class MainActivity : ComponentActivity() {
             strokeJoin = android.graphics.Paint.Join.ROUND
         }
         private var strokes: List<TraceStroke> = emptyList()
+        var onStrokeRemoved: ((Int) -> Unit)? = null
+        var isEraseMode = false
+            private set
 
         private var previewAspect = 1f
 
         fun setStrokes(value: List<TraceStroke>, aspect: Float) {
             strokes = value
             previewAspect = aspect.coerceAtLeast(0.01f)
+            invalidate()
+        }
+
+        fun setEraseMode(enabled: Boolean) {
+            isEraseMode = enabled
+            isClickable = enabled
             invalidate()
         }
 
@@ -2473,6 +2858,61 @@ class MainActivity : ComponentActivity() {
                 }
             }
             canvas.restore()
+        }
+
+        override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+            if (!isEraseMode) return super.onTouchEvent(event)
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> return true
+                android.view.MotionEvent.ACTION_UP -> {
+                    nearestStroke(event.x, event.y)?.let { onStrokeRemoved?.invoke(it) }
+                    performClick()
+                    return true
+                }
+            }
+            return true
+        }
+
+        override fun performClick(): Boolean {
+            super.performClick()
+            return true
+        }
+
+        private fun nearestStroke(touchX: Float, touchY: Float): Int? {
+            if (width <= 0 || height <= 0) return null
+            val contentWidth = minOf(width.toFloat(), height * previewAspect)
+            val contentHeight = contentWidth / previewAspect
+            val offsetX = (width - contentWidth) / 2f
+            val offsetY = (height - contentHeight) / 2f
+            var nearestIndex: Int? = null
+            var nearestDistance = dp(24).toFloat()
+            strokes.forEachIndexed { index, stroke ->
+                for (pointIndex in 1 until stroke.points.size) {
+                    val first = stroke.points[pointIndex - 1]
+                    val second = stroke.points[pointIndex]
+                    val x1 = offsetX + first.x * contentWidth
+                    val y1 = offsetY + first.y * contentHeight
+                    val x2 = offsetX + second.x * contentWidth
+                    val y2 = offsetY + second.y * contentHeight
+                    val dx = x2 - x1
+                    val dy = y2 - y1
+                    val lengthSquared = dx * dx + dy * dy
+                    val projection = if (lengthSquared == 0f) 0f else (
+                        ((touchX - x1) * dx + (touchY - y1) * dy) / lengthSquared
+                    ).coerceIn(0f, 1f)
+                    val closestX = x1 + projection * dx
+                    val closestY = y1 + projection * dy
+                    val distance = kotlin.math.hypot(
+                        (touchX - closestX).toDouble(),
+                        (touchY - closestY).toDouble()
+                    ).toFloat()
+                    if (distance < nearestDistance) {
+                        nearestDistance = distance
+                        nearestIndex = index
+                    }
+                }
+            }
+            return nearestIndex
         }
     }
 

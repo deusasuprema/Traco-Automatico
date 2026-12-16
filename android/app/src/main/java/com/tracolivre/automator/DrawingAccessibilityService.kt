@@ -46,6 +46,8 @@ class DrawingAccessibilityService : AccessibilityService() {
         const val KEY_AWAITING_TARGET = "awaiting_target"
         const val KEY_PLAN_READY = "plan_ready"
         const val KEY_IS_DRAWING = "is_drawing"
+        const val KEY_IS_PAUSED = "is_paused"
+        const val KEY_DRAWING_SPEED = "drawing_speed"
         const val KEY_LINE_ART_ENABLED = "line_art_enabled"
         const val KEY_STATUS = "status"
         private const val KEY_MENU_BUBBLE_X = "menu_bubble_x"
@@ -53,7 +55,10 @@ class DrawingAccessibilityService : AccessibilityService() {
         private const val KEY_MENU_PANEL_X = "menu_panel_x"
         private const val KEY_MENU_PANEL_Y = "menu_panel_y"
 
-        private const val DRAWING_SPEED_PIXELS_PER_SECOND = 1000f
+        const val DEFAULT_DRAWING_SPEED = 1000
+        const val MIN_DRAWING_SPEED = 250
+        const val MAX_DRAWING_SPEED = 2000
+        private const val INTER_STROKE_ESTIMATE_MS = 60L
         private const val MAX_STROKE_DURATION_MS = 2200L
         private const val QUICK_ACCESS_HIDE_DELAY_MS = 500L
         private const val TAG = "DrawingAccessibility"
@@ -107,6 +112,9 @@ class DrawingAccessibilityService : AccessibilityService() {
     private var previewView: BoardPreviewView? = null
     private var targetPackage: String? = null
     private var strokes: List<TraceStroke> = emptyList()
+    private var strokeDurations: List<Long> = emptyList()
+    private var drawingSpeedPixelsPerSecond = DEFAULT_DRAWING_SPEED.toFloat()
+    private var estimatedRemainingMillis = 0L
     private var drawingBounds: RectF? = null
     private var nextStroke = 0
     private var isDrawing = false
@@ -877,6 +885,16 @@ class DrawingAccessibilityService : AccessibilityService() {
             publishStatus("Não foi possível carregar os traços: ${error.message}")
             return
         }
+        drawingSpeedPixelsPerSecond = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+            .getInt(KEY_DRAWING_SPEED, DEFAULT_DRAWING_SPEED)
+            .coerceIn(MIN_DRAWING_SPEED, MAX_DRAWING_SPEED)
+            .toFloat()
+        val boundsForEstimate = drawingBounds ?: run {
+            stopDrawing("Área de desenho indisponível.")
+            return
+        }
+        strokeDurations = strokes.map { strokeDuration(it, boundsForEstimate) }
+        estimatedRemainingMillis = estimateRemainingDuration(0)
         nextStroke = 0
         isDrawing = true
         isPaused = false
@@ -914,27 +932,21 @@ class DrawingAccessibilityService : AccessibilityService() {
         var previousX = bounds.left + points.first().x * bounds.width()
         var previousY = bounds.top + points.first().y * bounds.height()
         path.moveTo(previousX, previousY)
-        var pathLength = 0f
         points.drop(1).forEach { point ->
             val x = bounds.left + point.x * bounds.width()
             val y = bounds.top + point.y * bounds.height()
-            pathLength += kotlin.math.hypot(
-                (x - previousX).toDouble(),
-                (y - previousY).toDouble()
-            ).toFloat()
             path.lineTo(x, y)
             previousX = x
             previousY = y
         }
-        val duration = (pathLength / DRAWING_SPEED_PIXELS_PER_SECOND * 1000L)
-            .toLong()
-            .coerceIn(120L, MAX_STROKE_DURATION_MS)
+        val duration = strokeDurations.getOrNull(strokeIndex) ?: 120L
         gesture.addStroke(GestureDescription.StrokeDescription(path, 0L, duration))
 
         val accepted = dispatchGesture(gesture.build(), object : GestureResultCallback() {
             override fun onCompleted(gestureDescription: GestureDescription) {
                 if (!isDrawing && !isPaused) return
                 nextStroke = strokeIndex + 1
+                estimatedRemainingMillis = estimateRemainingDuration(nextStroke)
                 publishStatus("Desenhando $nextStroke de ${strokes.size} traços...")
                 if (isDrawing) {
                     updateProgressOverlay()
@@ -964,7 +976,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         progressLabel = TextView(this).apply {
             setTextColor(Color.WHITE)
             textSize = 10f
-            text = "Desenhando $nextStroke de ${strokes.size}..."
+            text = "Desenhando $nextStroke de ${strokes.size} · ~${formatDuration(estimatedRemainingMillis)} restantes"
         }
         panel.addView(progressLabel)
         panel.addView(Button(this).apply {
@@ -1030,7 +1042,8 @@ class DrawingAccessibilityService : AccessibilityService() {
     }
 
     private fun updateProgressOverlay() {
-        progressLabel?.text = "Desenhando $nextStroke de ${strokes.size}..."
+        progressLabel?.text =
+            "Desenhando $nextStroke de ${strokes.size} · ~${formatDuration(estimatedRemainingMillis)} restantes"
     }
 
     private fun pauseDrawing(message: String, showPrompt: Boolean) {
@@ -1045,7 +1058,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         if (!isPaused || !targetIsForeground || targetPackage == null) return
         showActionPanel(
             "Desenho pausado",
-            "Progresso: $nextStroke de ${strokes.size} traços.",
+            "Progresso: $nextStroke de ${strokes.size} traços · ~${formatDuration(estimatedRemainingMillis)} restantes.",
             listOf(
                 "Continuar" to {
                     removePrompt()
@@ -1067,6 +1080,30 @@ class DrawingAccessibilityService : AccessibilityService() {
         publishStatus("Continuando em $nextStroke de ${strokes.size} traços...")
         showProgressOverlay()
         if (isDrawing) dispatchNextBatch()
+    }
+
+    private fun strokeDuration(stroke: TraceStroke, bounds: RectF): Long {
+        var pathLength = 0.0
+        stroke.points.zipWithNext().forEach { (first, second) ->
+            val dx = ((second.x - first.x) * bounds.width()).toDouble()
+            val dy = ((second.y - first.y) * bounds.height()).toDouble()
+            pathLength += kotlin.math.hypot(dx, dy)
+        }
+        return (pathLength / drawingSpeedPixelsPerSecond * 1000.0)
+            .toLong()
+            .coerceIn(120L, MAX_STROKE_DURATION_MS)
+    }
+
+    private fun estimateRemainingDuration(startIndex: Int): Long {
+        val remaining = strokeDurations.drop(startIndex)
+        return remaining.sum() + remaining.size * INTER_STROKE_ESTIMATE_MS
+    }
+
+    private fun formatDuration(durationMillis: Long): String {
+        val totalSeconds = (durationMillis / 1000L).coerceAtLeast(0L)
+        val minutes = totalSeconds / 60L
+        val seconds = totalSeconds % 60L
+        return if (minutes > 0) "${minutes} min ${seconds} s" else "${seconds} s"
     }
 
     private fun cancelFlow(message: String) {
@@ -1101,6 +1138,7 @@ class DrawingAccessibilityService : AccessibilityService() {
     private fun publishStatus(message: String) {
         getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
             .putBoolean(KEY_IS_DRAWING, isDrawing)
+            .putBoolean(KEY_IS_PAUSED, isPaused)
             .putString(KEY_STATUS, message)
             .apply()
     }
