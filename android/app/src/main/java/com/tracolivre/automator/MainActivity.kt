@@ -172,6 +172,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var appScrollView: ScrollView
     private lateinit var appRoot: LinearLayout
     private lateinit var appTopBar: LinearLayout
+    private lateinit var appTitleLabel: TextView
     private lateinit var appNavigationBar: LinearLayout
     private lateinit var appDivider: View
     private lateinit var musicTrackLabel: TextView
@@ -180,6 +181,10 @@ class MainActivity : ComponentActivity() {
     private lateinit var musicPlayButton: Button
     private lateinit var musicControls: LinearLayout
     private lateinit var musicLoopButton: Button
+    private lateinit var musicPreviousButton: Button
+    private lateinit var musicNextButton: Button
+    private lateinit var musicAdvancedOptions: LinearLayout
+    private lateinit var musicOptionsToggle: Button
     private lateinit var localMusicPanel: LinearLayout
     private lateinit var localMusicList: LinearLayout
     private lateinit var localMusicSearchInput: EditText
@@ -462,6 +467,8 @@ class MainActivity : ComponentActivity() {
         drawingContent.visibility = if (showMusic) View.GONE else View.VISIBLE
         musicContent.visibility = if (showMusic) View.VISIBLE else View.GONE
         drawingBottomBar.visibility = if (showMusic) View.GONE else View.VISIBLE
+        appTitleLabel.text = if (showMusic) "WeeLife Party DJ" else "WeeLife Line Art"
+        settingsSummaryLabel.visibility = if (showMusic) View.GONE else View.VISIBLE
         appScrollView.post { appScrollView.scrollTo(0, 0) }
         appRoot.setBackgroundColor(BACKGROUND)
         appTopBar.setBackgroundColor(BACKGROUND)
@@ -496,15 +503,6 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(4), dp(6), dp(4), dp(12))
         }
-        card.addView(makeText("PARTY DJ", 11f, MUSIC_ACCENT, bold = true))
-        card.addView(makeText("Sua música, do seu jeito", 22f, MUSIC_TEXT, bold = true),
-            spacedParams(top = 3))
-        card.addView(makeText(
-            "Escolha uma fonte e dê o play.",
-            13f,
-            MUSIC_MUTED
-        ), spacedParams(top = 4, bottom = 14))
-
         val playerHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -715,14 +713,16 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        musicControls.addView(musicIconButton("⏮", "Faixa anterior") {
+        musicPreviousButton = musicIconButton("⏮", "Faixa anterior") {
             playAdjacentLocalTrack(-1)
-        }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        }
+        musicControls.addView(musicPreviousButton, LinearLayout.LayoutParams(0, dp(48), 1f))
         musicPlayButton = musicIconButton("▶", "Tocar") { playCurrentMusic() }
         musicControls.addView(musicPlayButton, LinearLayout.LayoutParams(0, dp(54), 1.15f))
-        musicControls.addView(musicIconButton("⏭", "Próxima faixa") {
+        musicNextButton = musicIconButton("⏭", "Próxima faixa") {
             playAdjacentLocalTrack(1)
-        }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        }
+        musicControls.addView(musicNextButton, LinearLayout.LayoutParams(0, dp(48), 1f))
         musicControls.addView(musicIconButton("Ⅱ", "Pausar") {
             sendMusicCommand(MusicPlaybackService.ACTION_PAUSE)
         }, LinearLayout.LayoutParams(0, dp(48), 1f))
@@ -751,21 +751,40 @@ class MainActivity : ComponentActivity() {
                     .apply()
             }
         }
-        card.addView(keepMusicDuringFocusLossSwitch, spacedParams(top = 8))
-        card.addView(makeText(
+        musicAdvancedOptions = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = rounded(MUSIC_SURFACE, 12, MUSIC_STROKE)
+        }
+        musicAdvancedOptions.addView(keepMusicDuringFocusLossSwitch, spacedParams())
+        musicAdvancedOptions.addView(makeText(
             "Quando ativada, a música continua sem redução de volume mesmo se outro app pedir foco. Isso pode misturar a música com chamadas e outros sons; o Android ou o próprio jogo ainda podem interromper a reprodução.",
             12f,
             MUTED
-        ), spacedParams(top = 2))
+        ), spacedParams(top = 2, bottom = 8))
 
         notificationStatusLabel = makeText("", 12f, MUSIC_MUTED)
-        card.addView(notificationStatusLabel, spacedParams(top = 8))
-        card.addView(Button(this).apply {
+        musicAdvancedOptions.addView(notificationStatusLabel, spacedParams(top = 4))
+        musicAdvancedOptions.addView(Button(this).apply {
             text = "Ativar notificações do player"
             isAllCaps = false
             setOnClickListener { requestNotificationAccess() }
             styleMusicButton(this)
         }, spacedParams(top = 2))
+
+        musicOptionsToggle = Button(this).apply {
+            text = "Mais opções"
+            isAllCaps = false
+            setOnClickListener {
+                val expanded = musicAdvancedOptions.visibility != View.VISIBLE
+                musicAdvancedOptions.visibility = if (expanded) View.VISIBLE else View.GONE
+                text = if (expanded) "Menos opções" else "Mais opções"
+            }
+            styleMusicButton(this)
+        }
+        card.addView(musicOptionsToggle, spacedParams(top = 10))
+        card.addView(musicAdvancedOptions, spacedParams(top = 4))
 
         content.addView(card)
         showMusicMode(MUSIC_MODE_LOCAL)
@@ -821,6 +840,9 @@ class MainActivity : ComponentActivity() {
         radioMusicPanel.visibility = if (mode == MUSIC_MODE_RADIO) View.VISIBLE else View.GONE
         youtubeMusicPanel.visibility = if (mode == MUSIC_MODE_YOUTUBE) View.VISIBLE else View.GONE
         musicControls.visibility = if (mode == MUSIC_MODE_YOUTUBE) View.GONE else View.VISIBLE
+        musicPreviousButton.visibility = if (mode == MUSIC_MODE_LOCAL) View.VISIBLE else View.GONE
+        musicNextButton.visibility = if (mode == MUSIC_MODE_LOCAL) View.VISIBLE else View.GONE
+        musicLoopButton.visibility = if (mode == MUSIC_MODE_LOCAL) View.VISIBLE else View.GONE
         musicSourceButtons.forEach { (sourceMode, button) ->
             styleMusicButton(button, active = sourceMode == mode)
         }
@@ -1289,7 +1311,8 @@ class MainActivity : ComponentActivity() {
             contentDescription = "Ícone WeeLife Line Art"
         }
         row.addView(mark, LinearLayout.LayoutParams(dp(38), dp(38)))
-        row.addView(makeText("WeeLife Line Art", 18f, INK, bold = true),
+        appTitleLabel = makeText("WeeLife Line Art", 18f, INK, bold = true)
+        row.addView(appTitleLabel,
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginStart = dp(12)
             })
@@ -1344,16 +1367,20 @@ class MainActivity : ComponentActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         ))
-        val accessibilityButton = quietButton("Configurar Acessibilidade") {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-        bar.addView(accessibilityButton)
-        updateButton = quietButton("Verificar atualização") {
-            checkForUpdates()
-        }
-        bar.addView(updateButton)
         return bar
     }
+
+    private fun previewActionRow(first: View, second: View): LinearLayout =
+        LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(first, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(4)
+            })
+            addView(second, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(4)
+            })
+        }
 
     private fun buildPreviewCard(): View {
         val card = cardColumn()
@@ -1408,8 +1435,6 @@ class MainActivity : ComponentActivity() {
                 text = if (showContours) "Ver imagem original" else "Ver contornos"
             }
         }
-        card.addView(tracePreviewButton, spacedParams(top = 2))
-
         cropButton = Button(this).apply {
             text = "Recortar imagem"
             isAllCaps = false
@@ -1417,8 +1442,6 @@ class MainActivity : ComponentActivity() {
             styleMusicButton(this)
             setOnClickListener { showCropDialog() }
         }
-        card.addView(cropButton, spacedParams(top = 2))
-
         editStrokesButton = Button(this).apply {
             text = "Apagar traço"
             isAllCaps = false
@@ -1431,8 +1454,6 @@ class MainActivity : ComponentActivity() {
                 text = if (editing) "Concluir edição" else "Apagar traço"
             }
         }
-        card.addView(editStrokesButton, spacedParams(top = 2))
-
         saveDrawingButton = Button(this).apply {
             text = "Salvar desenho"
             isAllCaps = false
@@ -1440,16 +1461,12 @@ class MainActivity : ComponentActivity() {
             styleMusicButton(this)
             setOnClickListener { showSaveDrawingDialog() }
         }
-        card.addView(saveDrawingButton, spacedParams(top = 2))
-
         openDrawingButton = Button(this).apply {
             text = "Abrir desenho salvo"
             isAllCaps = false
             styleMusicButton(this)
             setOnClickListener { showSavedDrawingsDialog() }
         }
-        card.addView(openDrawingButton, spacedParams(top = 2))
-
         chooseImageButton = Button(this).apply {
             text = "Escolher da galeria"
             isAllCaps = false
@@ -1460,14 +1477,12 @@ class MainActivity : ComponentActivity() {
             }
             styleMusicButton(this, active = true)
         }
-        card.addView(chooseImageButton, spacedParams(top = 8))
         internetImageButton = Button(this).apply {
             text = "Pesquisar imagens no Google"
             isAllCaps = false
             setOnClickListener { showGoogleImageSearchDialog() }
             styleMusicButton(this)
         }
-        card.addView(internetImageButton, spacedParams(top = 4))
         removeImageButton = quietButton("Remover imagem") {
             removeSelectedImage()
         }.apply {
@@ -1475,7 +1490,10 @@ class MainActivity : ComponentActivity() {
             setTextColor(0xffc44848.toInt())
             contentDescription = "Remover imagem selecionada"
         }
-        card.addView(removeImageButton, spacedParams(top = 4))
+        card.addView(previewActionRow(chooseImageButton, internetImageButton), spacedParams(top = 8))
+        card.addView(previewActionRow(tracePreviewButton, editStrokesButton), spacedParams(top = 4))
+        card.addView(previewActionRow(cropButton, removeImageButton), spacedParams(top = 4))
+        card.addView(previewActionRow(saveDrawingButton, openDrawingButton), spacedParams(top = 4))
         return card
     }
 
@@ -2255,7 +2273,7 @@ class MainActivity : ComponentActivity() {
 
     private fun checkForUpdates(automatic: Boolean = false) {
         if (updateThread?.isAlive == true) return
-        updateButton.isEnabled = false
+        if (::updateButton.isInitialized) updateButton.isEnabled = false
         if (!automatic) statusLabel.text = "Verificando atualizações..."
         updateThread = Thread({
             val result = try {
@@ -2266,7 +2284,7 @@ class MainActivity : ComponentActivity() {
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 updateThread = null
-                updateButton.isEnabled = true
+                if (::updateButton.isInitialized) updateButton.isEnabled = true
                 result.onSuccess { release ->
                     val currentVersion = currentVersionName()
                     val isNewer = release.versionCode?.let { it > currentVersionCode() }
@@ -2617,6 +2635,12 @@ class MainActivity : ComponentActivity() {
         lineArtStatusLabel = makeText("", 12f, MUTED)
         card.addView(lineArtStatusLabel, spacedParams(top = 2, bottom = 8))
         refreshLineArtStatus()
+        card.addView(Button(this).apply {
+            text = "Abrir Acessibilidade do Android"
+            isAllCaps = false
+            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            styleMusicButton(this)
+        }, spacedParams(bottom = 10))
 
         card.addView(makeText("App de desenho", 14f, INK, bold = true), spacedParams(top = 14))
         targetSpinner = Spinner(this)
@@ -2736,8 +2760,8 @@ class MainActivity : ComponentActivity() {
         panel.addView(makeText("WeeLife", 20f, INK, bold = true),
             spacedParams(top = 3, bottom = 14))
 
-        fun menuItem(title: String, action: () -> Unit) {
-            panel.addView(Button(this).apply {
+        fun menuItem(title: String, action: () -> Unit): Button {
+            val button = Button(this).apply {
                 text = title
                 isAllCaps = false
                 textSize = 15f
@@ -2751,10 +2775,12 @@ class MainActivity : ComponentActivity() {
                     sideMenuDialog?.dismiss()
                     action()
                 }
-            }, LinearLayout.LayoutParams(
+            }
+            panel.addView(button, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = dp(8) })
+            return button
         }
 
         menuItem("Imagem") {
@@ -2763,7 +2789,7 @@ class MainActivity : ComponentActivity() {
         }
         menuItem("Desenhos salvos") { showSavedDrawingsDialog() }
         menuItem("Configurações  ⚙") { showSettingsDialog() }
-        menuItem("Atualizações") { checkForUpdates() }
+        updateButton = menuItem("Atualizações") { checkForUpdates() }
 
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
