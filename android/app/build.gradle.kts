@@ -65,10 +65,11 @@ tasks.register("prepareReleaseApk", org.gradle.api.tasks.Sync::class) {
     into(layout.buildDirectory.dir("outputs/weelife"))
     rename { "WeeLife Line Art v${android.defaultConfig.versionName}.apk" }
     doLast {
-        val finalApk = destinationDir.resolve("WeeLife Line Art v${android.defaultConfig.versionName}.apk")
-        layout.buildDirectory.dir("outputs").get().asFile.walkTopDown()
-            .filter { it.isFile && it.extension.equals("apk", ignoreCase = true) && it != finalApk }
-            .forEach { it.delete() }
+        val weelifeDirectory = destinationDir
+        val finalApk = weelifeDirectory.resolve("WeeLife Line Art v${android.defaultConfig.versionName}.apk")
+        weelifeDirectory.listFiles()
+            ?.filter { it.isFile && it.extension.equals("apk", ignoreCase = true) && it != finalApk }
+            ?.forEach { it.delete() }
     }
 }
 

@@ -155,6 +155,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var contrastSlider: SeekBar
     private lateinit var smoothingLabel: TextView
     private lateinit var smoothingSlider: SeekBar
+    private lateinit var settingsCard: LinearLayout
+    private lateinit var settingsSummaryLabel: TextView
+    private var sideMenuDialog: Dialog? = null
     private lateinit var drawingSpeedLabel: TextView
     private lateinit var drawingSpeedSlider: SeekBar
     private lateinit var statusLabel: TextView
@@ -417,7 +420,7 @@ class MainActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
         }
         drawingContent.addView(buildPreviewCard(), spacedParams(bottom = 12))
-        drawingContent.addView(buildSettingsCard())
+        settingsCard = buildSettingsCard()
         musicContent = buildMusicScreen().apply { visibility = View.GONE }
         content.addView(drawingContent)
         content.addView(musicContent)
@@ -1290,6 +1293,25 @@ class MainActivity : ComponentActivity() {
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginStart = dp(12)
             })
+        settingsSummaryLabel = makeText("", 10f, MUTED).apply {
+            updateSettingsSummary()
+        }
+        row.addView(settingsSummaryLabel,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginEnd = dp(8)
+            })
+        row.addView(Button(this).apply {
+            text = "☰"
+            contentDescription = "Abrir menu"
+            textSize = 19f
+            isAllCaps = false
+            minWidth = dp(44)
+            minHeight = dp(44)
+            setTextColor(INK)
+            background = rounded(MUSIC_SURFACE_RAISED, 12, MUSIC_STROKE)
+            backgroundTintList = null
+            setOnClickListener { showSideMenu() }
+        }, LinearLayout.LayoutParams(dp(44), dp(44)))
         return row
     }
 
@@ -2619,6 +2641,7 @@ class MainActivity : ComponentActivity() {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     detail = progress
                     detailLabel.text = "Detalhe  ·  $detail%"
+                    updateSettingsSummary()
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
@@ -2674,6 +2697,7 @@ class MainActivity : ComponentActivity() {
                 DrawingAccessibilityService.MIN_DRAWING_SPEED,
                 DrawingAccessibilityService.MAX_DRAWING_SPEED
             )
+        updateSettingsSummary()
         drawingSpeedLabel = makeText("Velocidade · $drawingSpeed px/s", 12f, INK, bold = true)
         card.addView(drawingSpeedLabel, spacedParams(top = 8))
         drawingSpeedSlider = SeekBar(this).apply {
@@ -2689,6 +2713,7 @@ class MainActivity : ComponentActivity() {
                     getSharedPreferences(DrawingAccessibilityService.PREFERENCES, MODE_PRIVATE).edit()
                         .putInt(DrawingAccessibilityService.KEY_DRAWING_SPEED, drawingSpeed)
                         .apply()
+                    updateSettingsSummary()
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
@@ -2697,6 +2722,100 @@ class MainActivity : ComponentActivity() {
         }
         card.addView(drawingSpeedSlider, spacedParams(top = 2))
         return card
+    }
+
+    private fun showSideMenu() {
+        sideMenuDialog?.dismiss()
+
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            setBackgroundColor(MUSIC_SURFACE)
+        }
+        panel.addView(makeText("MENU", 11f, MUSIC_ACCENT, bold = true))
+        panel.addView(makeText("WeeLife", 20f, INK, bold = true),
+            spacedParams(top = 3, bottom = 14))
+
+        fun menuItem(title: String, action: () -> Unit) {
+            panel.addView(Button(this).apply {
+                text = title
+                isAllCaps = false
+                textSize = 15f
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setTextColor(INK)
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+                minHeight = dp(52)
+                background = rounded(MUSIC_SURFACE_RAISED, 12)
+                backgroundTintList = null
+                setOnClickListener {
+                    sideMenuDialog?.dismiss()
+                    action()
+                }
+            }, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(8) })
+        }
+
+        menuItem("Imagem") {
+            showAppSection(showMusic = false)
+            appScrollView.post { appScrollView.scrollTo(0, 0) }
+        }
+        menuItem("Desenhos salvos") { showSavedDrawingsDialog() }
+        menuItem("Configurações  ⚙") { showSettingsDialog() }
+        menuItem("Atualizações") { checkForUpdates() }
+
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setContentView(panel)
+        dialog.setCanceledOnTouchOutside(true)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setGravity(Gravity.START)
+        dialog.window?.attributes = dialog.window?.attributes?.apply {
+            width = (resources.displayMetrics.widthPixels * 0.78f).toInt()
+                .coerceAtLeast(dp(280))
+                .coerceAtMost(dp(420))
+            height = WindowManager.LayoutParams.MATCH_PARENT
+        }
+        sideMenuDialog = dialog
+        dialog.setOnDismissListener { sideMenuDialog = null }
+        dialog.show()
+    }
+
+    private fun showSettingsDialog() {
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+        }
+        val frame = FrameLayout(this).apply {
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+        }
+        frame.removeAllViews()
+        (settingsCard.parent as? ViewGroup)?.removeView(settingsCard)
+        frame.addView(settingsCard, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+        scroll.addView(frame, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ))
+
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setContentView(scroll)
+        dialog.setCanceledOnTouchOutside(true)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(BACKGROUND))
+        dialog.show()
+        dialog.window?.setLayout(
+            (resources.displayMetrics.widthPixels - dp(24)).coerceAtMost(dp(520)),
+            minOf(dp(760), resources.displayMetrics.heightPixels - dp(96))
+        )
+        dialog.setOnDismissListener { updateSettingsSummary() }
+    }
+
+    private fun updateSettingsSummary() {
+        if (!::settingsSummaryLabel.isInitialized) return
+        settingsSummaryLabel.text = "Detalhe $detail% · $drawingSpeed px/s"
     }
 
     private fun setLineArtEnabled(enabled: Boolean) {

@@ -11,8 +11,8 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 43,
-      "versionName": "1.0.2",
+      "versionCode": 44,
+      "versionName": "1.0.3",
       "outputFile": "linked-resources-binary-format-debug.ap_"
     }
   ],
