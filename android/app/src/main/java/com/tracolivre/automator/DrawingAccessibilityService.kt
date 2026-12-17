@@ -60,6 +60,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         const val MAX_DRAWING_SPEED = 2000
         private const val INTER_STROKE_ESTIMATE_MS = 60L
         private const val MAX_STROKE_DURATION_MS = 2200L
+        private const val AREA_SELECTION_TIMEOUT_MS = 120_000L
         private const val QUICK_ACCESS_HIDE_DELAY_MS = 500L
         private const val TAG = "DrawingAccessibility"
         // Fractions are relative to the embedded game screen, not the full reference image.
@@ -109,6 +110,11 @@ class DrawingAccessibilityService : AccessibilityService() {
     private var quickAccessBubble: View? = null
     private var quickAccessPanel: View? = null
     private var selectionView: AreaSelectionView? = null
+    private val areaSelectionTimeout = Runnable {
+        if (selectionView != null) {
+            cancelFlow("Seleção cancelada automaticamente após 2 minutos sem interação.")
+        }
+    }
     private var previewView: BoardPreviewView? = null
     private var targetPackage: String? = null
     private var strokes: List<TraceStroke> = emptyList()
@@ -472,6 +478,12 @@ class DrawingAccessibilityService : AccessibilityService() {
                 showQuickAccessPanel()
             }
         }
+        if (canRepeatLastDrawing()) {
+            addQuickAction(panel, "Desenhar novamente") {
+                removeQuickAccessPanel()
+                repeatLastDrawing()
+            }
+        }
         if (getSharedPreferences(PREFERENCES, MODE_PRIVATE).getBoolean(KEY_PLAN_READY, false)) {
             addQuickAction(panel, "Preparação e área de desenho") {
                 removeQuickAccessPanel()
@@ -709,6 +721,7 @@ class DrawingAccessibilityService : AccessibilityService() {
     }
 
     private fun showAreaSelection(mode: AreaSelectionMode) {
+        mainHandler.removeCallbacks(areaSelectionTimeout)
         val view = AreaSelectionView(mode)
         selectionView = view
         try {
@@ -720,6 +733,7 @@ class DrawingAccessibilityService : AccessibilityService() {
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT
             ))
+            scheduleAreaSelectionTimeout()
             publishStatus(
                 if (mode == AreaSelectionMode.TWO_CORNERS) {
                     "Toque nos cantos superior esquerdo e inferior direito da área."
@@ -728,8 +742,16 @@ class DrawingAccessibilityService : AccessibilityService() {
                 }
             )
         } catch (error: RuntimeException) {
+            mainHandler.removeCallbacks(areaSelectionTimeout)
             selectionView = null
             publishStatus("Não consegui iniciar a seleção da área: ${error.message}")
+        }
+    }
+
+    private fun scheduleAreaSelectionTimeout() {
+        mainHandler.removeCallbacks(areaSelectionTimeout)
+        if (selectionView != null) {
+            mainHandler.postDelayed(areaSelectionTimeout, AREA_SELECTION_TIMEOUT_MS)
         }
     }
 
@@ -742,6 +764,8 @@ class DrawingAccessibilityService : AccessibilityService() {
         private var dragEnd: PointF? = null
         private var firstCorner: PointF? = null
         private var firstMarker: PointF? = null
+        private val cancelBounds = RectF()
+        private var cancelPressed = false
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
@@ -789,9 +813,38 @@ class DrawingAccessibilityService : AccessibilityService() {
                 dp(80).toFloat(),
                 paint
             )
+            cancelBounds.set(
+                width - dp(132).toFloat(),
+                dp(20).toFloat(),
+                width - dp(16).toFloat(),
+                dp(68).toFloat()
+            )
+            paint.color = Color.rgb(117, 42, 63)
+            canvas.drawRoundRect(cancelBounds, dp(10).toFloat(), dp(10).toFloat(), paint)
+            paint.color = Color.WHITE
+            paint.textSize = dp(14).toFloat()
+            paint.textAlign = Paint.Align.CENTER
+            val cancelTextY = cancelBounds.centerY() - (paint.ascent() + paint.descent()) / 2f
+            canvas.drawText("Cancelar", cancelBounds.centerX(), cancelTextY, paint)
         }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                scheduleAreaSelectionTimeout()
+                cancelPressed = cancelBounds.contains(event.x, event.y)
+                if (cancelPressed) return true
+            }
+            if (cancelPressed) {
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_UP -> {
+                        val cancel = cancelBounds.contains(event.x, event.y)
+                        cancelPressed = false
+                        if (cancel) cancelFlow("Seleção cancelada pelo usuário.")
+                    }
+                    MotionEvent.ACTION_CANCEL -> cancelPressed = false
+                }
+                return true
+            }
             if (mode == AreaSelectionMode.TWO_CORNERS) {
                 if (event.actionMasked == MotionEvent.ACTION_UP) {
                     val point = PointF(event.rawX, event.rawY)
@@ -964,6 +1017,40 @@ class DrawingAccessibilityService : AccessibilityService() {
         }, mainHandler)
 
         if (!accepted) pauseDrawing("O Android não aceitou o próximo traço.", true)
+    }
+
+    private fun canRepeatLastDrawing(): Boolean =
+        !isDrawing && !isPaused && strokes.isNotEmpty() &&
+            nextStroke >= strokes.size && drawingBounds != null
+
+    private fun repeatLastDrawing() {
+        if (!isLineArtEnabled(this)) {
+            publishStatus("Ative o WeeLife Line Art para repetir o desenho.")
+            return
+        }
+        val bounds = drawingBounds ?: run {
+            publishStatus("A área anterior não está disponível. Prepare o desenho novamente.")
+            return
+        }
+        if (!canRepeatLastDrawing()) return
+
+        drawingSpeedPixelsPerSecond = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+            .getInt(KEY_DRAWING_SPEED, DEFAULT_DRAWING_SPEED)
+            .coerceIn(MIN_DRAWING_SPEED, MAX_DRAWING_SPEED)
+            .toFloat()
+        strokeDurations = strokes.map { strokeDuration(it, bounds) }
+        estimatedRemainingMillis = estimateRemainingDuration(0)
+        nextStroke = 0
+        isDrawing = true
+        isPaused = false
+        targetIsForeground = true
+        getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
+            .putBoolean(KEY_PLAN_READY, true)
+            .putBoolean(KEY_AWAITING_TARGET, false)
+            .apply()
+        publishStatus("Repetindo desenho: 0 de ${strokes.size} traços...")
+        showProgressOverlay()
+        if (isDrawing) dispatchNextBatch()
     }
 
     private fun showProgressOverlay() {
@@ -1159,6 +1246,7 @@ class DrawingAccessibilityService : AccessibilityService() {
     }
 
     private fun removeSelectionView() {
+        mainHandler.removeCallbacks(areaSelectionTimeout)
         selectionView?.let { view ->
             runCatching { windowManager.removeView(view) }
         }
