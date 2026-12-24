@@ -20,8 +20,8 @@ object DrawingPlanFile {
     private const val SAVED_DIRECTORY = "saved-drawings"
     private const val FORMAT_VERSION = 5
     private const val SAVED_FORMAT_VERSION = 1
-    private const val MAX_STROKES = 1600
-    private const val MAX_POINTS = 120
+    private const val MAX_STROKES = 2400
+    private const val MAX_POINTS = 180
 
     fun write(context: Context, strokes: List<TraceStroke>) {
         DataOutputStream(BufferedOutputStream(context.openFileOutput(FILE_NAME, Context.MODE_PRIVATE))).use { output ->

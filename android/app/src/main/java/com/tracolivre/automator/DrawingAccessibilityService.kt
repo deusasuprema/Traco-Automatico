@@ -50,6 +50,12 @@ class DrawingAccessibilityService : AccessibilityService() {
         const val KEY_DRAWING_SPEED = "drawing_speed"
         const val KEY_LINE_ART_ENABLED = "line_art_enabled"
         const val KEY_STATUS = "status"
+        private const val KEY_SAVED_AREA_LEFT = "saved_area_left"
+        private const val KEY_SAVED_AREA_TOP = "saved_area_top"
+        private const val KEY_SAVED_AREA_RIGHT = "saved_area_right"
+        private const val KEY_SAVED_AREA_BOTTOM = "saved_area_bottom"
+        private const val KEY_SAVED_AREA_SCREEN_ASPECT = "saved_area_screen_aspect"
+        private const val KEY_SAVED_AREA_TARGET = "saved_area_target"
         private const val KEY_MENU_BUBBLE_X = "menu_bubble_x"
         private const val KEY_MENU_BUBBLE_Y = "menu_bubble_y"
         private const val KEY_MENU_PANEL_X = "menu_panel_x"
@@ -61,6 +67,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         private const val INTER_STROKE_ESTIMATE_MS = 60L
         private const val MAX_STROKE_DURATION_MS = 2200L
         private const val AREA_SELECTION_TIMEOUT_MS = 120_000L
+        private const val AUTO_START_DELAY_MS = 900L
         private const val QUICK_ACCESS_HIDE_DELAY_MS = 500L
         private const val TAG = "DrawingAccessibility"
         // Fractions are relative to the embedded game screen, not the full reference image.
@@ -213,11 +220,30 @@ class DrawingAccessibilityService : AccessibilityService() {
                 (preferences.getBoolean(KEY_PLAN_READY, false) && !isDrawing && !isPaused))
         ) {
             targetPackage = wantedPackage
+            val savedArea = loadSavedArea(preferences, wantedPackage)
             preferences.edit()
                 .putBoolean(KEY_AWAITING_TARGET, false)
-                .putString(KEY_STATUS, "App de desenho aberto. Marque a área manualmente.")
+                .putString(
+                    KEY_STATUS,
+                    if (savedArea == null) {
+                        "App de desenho aberto. Configure a área de desenho uma vez."
+                    } else {
+                        "Usando a área de desenho salva. Iniciando automaticamente..."
+                    }
+                )
                 .apply()
-            mainHandler.post { showDrawingPrompt() }
+            if (savedArea == null) {
+                mainHandler.post { showDrawingPrompt() }
+            } else {
+                mainHandler.postDelayed({
+                    val currentPreferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+                    if (targetIsForeground && currentPreferences.getBoolean(KEY_PLAN_READY, false) &&
+                        !isDrawing && !isPaused
+                    ) {
+                        startDrawing(savedArea)
+                    }
+                }, AUTO_START_DELAY_MS)
+            }
         } else if (isDrawing && packageName != targetPackage) {
             pauseDrawing("O app de desenho perdeu o foco.", false)
         } else if (isPaused && packageName == targetPackage) {
@@ -938,6 +964,7 @@ class DrawingAccessibilityService : AccessibilityService() {
             publishStatus("Não foi possível carregar os traços: ${error.message}")
             return
         }
+        saveArea(bounds)
         drawingSpeedPixelsPerSecond = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
             .getInt(KEY_DRAWING_SPEED, DEFAULT_DRAWING_SPEED)
             .coerceIn(MIN_DRAWING_SPEED, MAX_DRAWING_SPEED)
@@ -955,6 +982,57 @@ class DrawingAccessibilityService : AccessibilityService() {
         publishStatus("Desenhando 0 de ${strokes.size} traços...")
         showProgressOverlay()
         dispatchNextBatch()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun loadSavedArea(preferences: android.content.SharedPreferences, wantedPackage: String?): RectF? {
+        if (wantedPackage.isNullOrBlank() ||
+            preferences.getString(KEY_SAVED_AREA_TARGET, null) != wantedPackage
+        ) return null
+
+        val metrics = DisplayMetrics()
+        windowManager.defaultDisplay.getRealMetrics(metrics)
+        if (metrics.widthPixels <= 0 || metrics.heightPixels <= 0) return null
+        val currentAspect = metrics.widthPixels.toFloat() / metrics.heightPixels
+        val savedAspect = preferences.getFloat(KEY_SAVED_AREA_SCREEN_ASPECT, Float.NaN)
+        if (!savedAspect.isFinite() || abs(currentAspect - savedAspect) > savedAspect * 0.05f) {
+            return null
+        }
+
+        val left = preferences.getFloat(KEY_SAVED_AREA_LEFT, Float.NaN)
+        val top = preferences.getFloat(KEY_SAVED_AREA_TOP, Float.NaN)
+        val right = preferences.getFloat(KEY_SAVED_AREA_RIGHT, Float.NaN)
+        val bottom = preferences.getFloat(KEY_SAVED_AREA_BOTTOM, Float.NaN)
+        if (!left.isFinite() || !top.isFinite() || !right.isFinite() || !bottom.isFinite() ||
+            left < 0f || top < 0f || right > 1f || bottom > 1f || left >= right || top >= bottom
+        ) return null
+
+        val bounds = RectF(
+            left * metrics.widthPixels,
+            top * metrics.heightPixels,
+            right * metrics.widthPixels,
+            bottom * metrics.heightPixels
+        )
+        return bounds.takeIf { it.width() >= dp(50) && it.height() >= dp(50) }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveArea(bounds: RectF) {
+        val metrics = DisplayMetrics()
+        windowManager.defaultDisplay.getRealMetrics(metrics)
+        if (metrics.widthPixels <= 0 || metrics.heightPixels <= 0) return
+        val preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE)
+        preferences.edit()
+            .putFloat(KEY_SAVED_AREA_LEFT, bounds.left / metrics.widthPixels)
+            .putFloat(KEY_SAVED_AREA_TOP, bounds.top / metrics.heightPixels)
+            .putFloat(KEY_SAVED_AREA_RIGHT, bounds.right / metrics.widthPixels)
+            .putFloat(KEY_SAVED_AREA_BOTTOM, bounds.bottom / metrics.heightPixels)
+            .putFloat(
+                KEY_SAVED_AREA_SCREEN_ASPECT,
+                metrics.widthPixels.toFloat() / metrics.heightPixels
+            )
+            .putString(KEY_SAVED_AREA_TARGET, preferences.getString(KEY_TARGET_PACKAGE, null))
+            .apply()
     }
 
     private fun dispatchNextBatch() {
