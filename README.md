@@ -1,6 +1,16 @@
-# WeeLife Line Art para Android
+# WeeLife Line Art 1.0.3 para Android
 
-O app transforma uma imagem escolhida pelo usuário em traços monocromáticos e os reproduz no app escolhido pelo usuário. As imagens podem ser escolhidas pelo seletor de fotos do Android ou pesquisadas no Google Imagens por um navegador integrado ao app; a imagem escolhida é baixada para o aparelho e tem limite de 15 MB. A busca e o download precisam de internet. O traçado é calculado localmente por detecção de bordas, sem IA. O app não reconhece a tela nem altera ferramentas, cores ou espessuras: o usuário escolhe um app instalado, marca a área manualmente e seleciona nele a ferramenta desejada. O app de destino precisa aceitar gestos de toque.
+O app transforma imagens em traços monocromáticos e os desenha em outros apps Android. A imagem pode vir da galeria ou ser pesquisada no Google Imagens pelo navegador integrado; imagens baixadas têm limite de 15 MB e exigem internet. O processamento é local e automático, sem IA.
+
+Na primeira utilização, escolha o app de destino, selecione nele a ferramenta e confirme a área de desenho. O WeeLife salva essa área para o app e formato de tela; nas próximas imagens, prepara o desenho, abre o destino e começa a desenhar automaticamente. Se o app ou o formato da tela mudar, será necessário confirmar uma nova área. O WeeLife envia gestos, mas não escolhe ferramentas, cores ou espessuras no app de destino, que precisa aceitar toques.
+
+## Novidades do Line Art
+
+- Detecção de contornos aprimorada com redução automática de ruído e limiares adaptados à imagem.
+- Rastreamento de traços melhorado para evitar conexões arbitrárias em cruzamentos.
+- Área de desenho salva por app e reutilizada automaticamente nos próximos desenhos compatíveis.
+- Depois da configuração inicial, selecionar uma imagem prepara o traçado, abre o app de destino e inicia o desenho.
+- Limite ampliado para até 2.400 traços por imagem.
 
 ## WeeLife Party DJ
 
@@ -28,9 +38,9 @@ Com JDK 17 e Android SDK 35 instalados, abra esta pasta (`android`) no terminal 
 .\gradlew.bat prepareReleaseApk
 ```
 
-O arquivo será `app/build/outputs/weelife/WeeLife Line Art v1.0.1.apk`. A tarefa remove os demais APKs da pasta de saída para manter somente o release atual. Localmente, o release usa a chave debug deste computador; o workflow do GitHub exige os secrets acima para assinar com a mesma chave.
+O arquivo será `app/build/outputs/weelife/WeeLife Line Art v1.0.3.apk`. A tarefa remove os demais APKs da pasta de saída para manter somente o release atual. Localmente, o release usa a chave debug deste computador; o workflow do GitHub exige os secrets acima para assinar com a mesma chave.
 
-Para publicar a versão, envie a tag correspondente ao `versionName`, por exemplo `v1.0.1`. Incremente sempre `versionCode` em `app/build.gradle.kts`, mesmo quando reiniciar ou alterar o formato de `versionName`.
+Para publicar a versão, envie a tag correspondente ao `versionName`, por exemplo `v1.0.3`. Incremente sempre `versionCode` em `app/build.gradle.kts`, mesmo quando reiniciar ou alterar o formato de `versionName`.
 
 ## Usar
 
