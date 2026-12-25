@@ -68,7 +68,10 @@ class DrawingAccessibilityService : AccessibilityService() {
         private const val MAX_STROKE_DURATION_MS = 2200L
         private const val AREA_SELECTION_TIMEOUT_MS = 120_000L
         private const val AUTO_START_DELAY_MS = 900L
+        private const val MAX_CANCELLED_RETRIES = 3
+        private const val CANCELLED_RETRY_DELAY_MS = 350L
         private const val QUICK_ACCESS_HIDE_DELAY_MS = 500L
+        private const val QUICK_ACCESS_IDLE_ALPHA = 0.5f
         private const val TAG = "DrawingAccessibility"
         // Fractions are relative to the embedded game screen, not the full reference image.
         private const val BOARD_LEFT_FRACTION = 0.135f
@@ -107,7 +110,7 @@ class DrawingAccessibilityService : AccessibilityService() {
     private val hideQuickAccessRunnable = Runnable {
         if (!targetIsForeground && !MainActivity.isInForeground) {
             removeQuickAccessPanel()
-            removeQuickAccessBubble()
+            quickAccessBubble?.alpha = QUICK_ACCESS_IDLE_ALPHA
         }
     }
     private lateinit var windowManager: WindowManager
@@ -133,6 +136,7 @@ class DrawingAccessibilityService : AccessibilityService() {
     private var isDrawing = false
     private var isPaused = false
     private var targetIsForeground = false
+    private var cancelledRetryCount = 0
 
     override fun onCreate() {
         super.onCreate()
@@ -208,6 +212,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         if (isTargetApp) {
             mainHandler.removeCallbacks(hideQuickAccessRunnable)
             targetPackage = wantedPackage
+            quickAccessBubble?.alpha = 1f
             showQuickAccessBubble()
         } else if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             mainHandler.removeCallbacks(hideQuickAccessRunnable)
@@ -978,6 +983,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         nextStroke = 0
         isDrawing = true
         isPaused = false
+        cancelledRetryCount = 0
         targetIsForeground = true
         publishStatus("Desenhando 0 de ${strokes.size} traços...")
         showProgressOverlay()
@@ -1044,11 +1050,15 @@ class DrawingAccessibilityService : AccessibilityService() {
         if (nextStroke >= strokes.size) {
             isDrawing = false
             isPaused = false
+            cancelledRetryCount = 0
             removeProgressOverlay()
             getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
                 .putBoolean(KEY_PLAN_READY, false)
                 .apply()
-            publishStatus("Desenho concluído.")
+            val completionMessage =
+                "Envio concluído: $nextStroke de ${strokes.size} traços aceitos pelo Android. Confira o app de destino."
+            publishStatus(completionMessage)
+            Toast.makeText(this, completionMessage, Toast.LENGTH_LONG).show()
             return
         }
 
@@ -1060,23 +1070,28 @@ class DrawingAccessibilityService : AccessibilityService() {
         val points = strokes[strokeIndex].points
         val gesture = GestureDescription.Builder()
         val path = Path()
-        var previousX = bounds.left + points.first().x * bounds.width()
-        var previousY = bounds.top + points.first().y * bounds.height()
-        path.moveTo(previousX, previousY)
+        val first = points.first()
+        path.moveTo(
+            bounds.left + first.x * bounds.width(),
+            bounds.top + first.y * bounds.height()
+        )
         points.drop(1).forEach { point ->
-            val x = bounds.left + point.x * bounds.width()
-            val y = bounds.top + point.y * bounds.height()
-            path.lineTo(x, y)
-            previousX = x
-            previousY = y
+            path.lineTo(
+                bounds.left + point.x * bounds.width(),
+                bounds.top + point.y * bounds.height()
+            )
         }
         val duration = strokeDurations.getOrNull(strokeIndex) ?: 120L
         gesture.addStroke(GestureDescription.StrokeDescription(path, 0L, duration))
+        var callbackHandled = false
 
         val accepted = dispatchGesture(gesture.build(), object : GestureResultCallback() {
             override fun onCompleted(gestureDescription: GestureDescription) {
+                if (callbackHandled) return
+                callbackHandled = true
                 if (!isDrawing && !isPaused) return
                 nextStroke = strokeIndex + 1
+                cancelledRetryCount = 0
                 estimatedRemainingMillis = estimateRemainingDuration(nextStroke)
                 publishStatus("Desenhando $nextStroke de ${strokes.size} traços...")
                 if (isDrawing) {
@@ -1088,13 +1103,36 @@ class DrawingAccessibilityService : AccessibilityService() {
             }
 
             override fun onCancelled(gestureDescription: GestureDescription) {
+                if (callbackHandled) return
+                callbackHandled = true
                 if (isDrawing || isPaused) {
-                    pauseDrawing("O Android cancelou um traço.", true)
+                    retryCancelledStroke()
                 }
             }
         }, mainHandler)
 
-        if (!accepted) pauseDrawing("O Android não aceitou o próximo traço.", true)
+        if (!accepted && !callbackHandled) {
+            callbackHandled = true
+            retryCancelledStroke()
+        }
+    }
+
+    private fun retryCancelledStroke() {
+        if (cancelledRetryCount < MAX_CANCELLED_RETRIES) {
+            cancelledRetryCount++
+            publishStatus(
+                "Repetindo o traço ${nextStroke + 1} de ${strokes.size} porque o Android interrompeu o gesto."
+            )
+            mainHandler.postDelayed({
+                if (isDrawing) dispatchNextBatch()
+            }, CANCELLED_RETRY_DELAY_MS)
+        } else {
+            cancelledRetryCount = 0
+            pauseDrawing(
+                "O Android recusou o traço ${nextStroke + 1} de ${strokes.size} após 3 tentativas.",
+                true
+            )
+        }
     }
 
     private fun canRepeatLastDrawing(): Boolean =
@@ -1121,6 +1159,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         nextStroke = 0
         isDrawing = true
         isPaused = false
+        cancelledRetryCount = 0
         targetIsForeground = true
         getSharedPreferences(PREFERENCES, MODE_PRIVATE).edit()
             .putBoolean(KEY_PLAN_READY, true)
@@ -1242,6 +1281,7 @@ class DrawingAccessibilityService : AccessibilityService() {
         if (!isPaused) return
         isPaused = false
         isDrawing = true
+        cancelledRetryCount = 0
         publishStatus("Continuando em $nextStroke de ${strokes.size} traços...")
         showProgressOverlay()
         if (isDrawing) dispatchNextBatch()
